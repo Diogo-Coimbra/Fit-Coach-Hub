@@ -203,7 +203,7 @@ model MealLog {
   imageUri  String?  // Para quando metermos a câmara a funcionar!
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model CoachInvite {

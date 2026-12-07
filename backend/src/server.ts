@@ -455,6 +455,23 @@ app.delete('/api/users/me', authenticateToken, async (req: AuthenticatedRequest,
     const userId = req.user!.id;
     console.log(`⚠️ Pedido de eliminação de conta para utilizador ID: ${userId}`);
 
+    const userRecord = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { stripeSubscriptionId: true },
+    });
+
+    if (userRecord?.stripeSubscriptionId && stripe) {
+      try {
+        await stripe.subscriptions.cancel(userRecord.stripeSubscriptionId);
+        console.log(`💳 Subscrição Stripe ${userRecord.stripeSubscriptionId} cancelada antes da eliminação da conta.`);
+      } catch (stripeErr: any) {
+        console.warn(
+          `⚠️ Aviso ao cancelar subscrição Stripe ${userRecord.stripeSubscriptionId} durante eliminação de conta:`,
+          stripeErr?.message || stripeErr
+        );
+      }
+    }
+
     await prisma.user.delete({
       where: { id: userId },
     });
@@ -577,6 +594,10 @@ app.post('/api/auth/google', async (req, res) => {
 
 // Login de Desenvolvimento (Dev Login) para testes rápidos sem depender de Google OAuth
 app.post('/api/auth/dev-login', async (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ error: 'Endpoint de desenvolvimento indisponível em produção.' });
+  }
+
   try {
     const { role = 'COACH' } = req.body;
     const targetRole: Role = role === 'CLIENT' ? 'CLIENT' : 'COACH';
@@ -3151,7 +3172,7 @@ app.post('/api/subscription/create-checkout', authenticateToken, async (req: Aut
                   name: 'Fit Coach Pro - Mensalidade de Treinador',
                   description: 'Acesso completo ao painel de Personal Trainer, gestão ilimitada de alunos, biblioteca de modelos e IA.',
                 },
-                unit_amount: 2990, // 29.90 EUR / mês
+                unit_amount: 1999, // 19.99 EUR / mês
                 recurring: { interval: 'month' },
               },
               quantity: 1,
@@ -3201,10 +3222,22 @@ app.post('/api/subscription/portal', authenticateToken, async (req: Authenticate
 app.post('/api/subscription/webhook', async (req: any, res: Response) => {
   const sig = req.headers['stripe-signature'];
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const isProduction = process.env.NODE_ENV === 'production';
 
   let event: Stripe.Event;
 
-  if (stripe && webhookSecret && sig) {
+  if (isProduction) {
+    if (!stripe || !webhookSecret || !sig || !req.rawBody) {
+      console.error('❌ Webhook Stripe rejeitado em produção: configuração ou assinatura em falta.');
+      return res.status(400).send('Webhook Error: Missing Stripe webhook secret or signature.');
+    }
+    try {
+      event = stripe.webhooks.constructEvent(req.rawBody, sig, webhookSecret);
+    } catch (err: any) {
+      console.error('❌ Falha na assinatura do Stripe Webhook:', err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+  } else if (stripe && webhookSecret && sig) {
     try {
       event = stripe.webhooks.constructEvent(req.rawBody, sig, webhookSecret);
     } catch (err: any) {
@@ -3284,6 +3317,10 @@ app.post('/api/subscription/webhook', async (req: any, res: Response) => {
 
 // Endpoint de Teste/Dev: Simular pagamento e ativação da subscrição
 app.post('/api/subscription/dev-simulate-payment', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ error: 'Endpoint de simulação indisponível em produção.' });
+  }
+
   try {
     const userId = req.user!.id;
     const updated = await prisma.user.update({
@@ -3308,6 +3345,10 @@ app.post('/api/subscription/dev-simulate-payment', authenticateToken, async (req
 
 // Endpoint de Teste/Dev: Simular expiração do trial para testar bloqueio/paywall
 app.post('/api/subscription/dev-simulate-expiry', authenticateToken, async (req: AuthenticatedRequest, res: Response) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ error: 'Endpoint de simulação indisponível em produção.' });
+  }
+
   try {
     const userId = req.user!.id;
     const updated = await prisma.user.update({

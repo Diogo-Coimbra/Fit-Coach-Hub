@@ -42,14 +42,18 @@ export default function SubscriptionPaywallModal({
       const res = await api.post('/api/subscription/create-checkout');
 
       if (res.simulated) {
-        Alert.alert(
-          t('profile.devModeTitle'),
-          t('subscription.noStripeKeyPrompt'),
-          [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('subscription.activateDemo'), onPress: handleSimulatePayment },
-          ]
-        );
+        if (__DEV__) {
+          Alert.alert(
+            t('profile.devModeTitle'),
+            t('subscription.noStripeKeyPrompt'),
+            [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('subscription.activateDemo'), onPress: handleSimulatePayment },
+            ]
+          );
+        } else {
+          Alert.alert(t('common.error'), res.message || t('common.error'));
+        }
         return;
       }
 
@@ -195,17 +199,19 @@ export default function SubscriptionPaywallModal({
             </TouchableOpacity>
 
             {/* Botão Secundário: Teste de Demonstração Dev */}
-            <TouchableOpacity
-              style={styles.devSimBtn}
-              onPress={handleSimulatePayment}
-              disabled={isLoading || isSimulating}
-            >
-              {isSimulating ? (
-                <ActivityIndicator color={colors.accent} size="small" />
-              ) : (
-                <Text style={styles.devSimBtnText}>{t('subscription.activateDemo')}</Text>
-              )}
-            </TouchableOpacity>
+            {__DEV__ ? (
+              <TouchableOpacity
+                style={styles.devSimBtn}
+                onPress={handleSimulatePayment}
+                disabled={isLoading || isSimulating}
+              >
+                {isSimulating ? (
+                  <ActivityIndicator color={colors.accent} size="small" />
+                ) : (
+                  <Text style={styles.devSimBtnText}>{t('subscription.activateDemo')}</Text>
+                )}
+              </TouchableOpacity>
+            ) : null}
 
             {/* Opções Auxiliares */}
             <View style={styles.footerOptions}>

@@ -1,5 +1,42 @@
 import { create } from 'zustand';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+
+const AUTH_TOKEN_KEY = 'auth_token';
+
+async function saveAuthToken(token: string): Promise<void> {
+  if (Platform.OS !== 'web') {
+    await SecureStore.setItemAsync(AUTH_TOKEN_KEY, token);
+    await AsyncStorage.removeItem(AUTH_TOKEN_KEY).catch(() => {});
+  } else {
+    await AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
+  }
+}
+
+async function loadAuthToken(): Promise<string | null> {
+  if (Platform.OS !== 'web') {
+    const secureToken = await SecureStore.getItemAsync(AUTH_TOKEN_KEY);
+    if (secureToken) return secureToken;
+
+    // Migração automática única de sessões antigas guardadas em AsyncStorage
+    const legacyToken = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
+    if (legacyToken) {
+      await SecureStore.setItemAsync(AUTH_TOKEN_KEY, legacyToken);
+      await AsyncStorage.removeItem(AUTH_TOKEN_KEY).catch(() => {});
+      return legacyToken;
+    }
+    return null;
+  }
+  return AsyncStorage.getItem(AUTH_TOKEN_KEY);
+}
+
+async function deleteAuthToken(): Promise<void> {
+  if (Platform.OS !== 'web') {
+    await SecureStore.deleteItemAsync(AUTH_TOKEN_KEY).catch(() => {});
+  }
+  await AsyncStorage.removeItem(AUTH_TOKEN_KEY).catch(() => {});
+}
 
 export type UserRole = 'COACH' | 'CLIENT';
 
@@ -63,7 +100,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       await AsyncStorage.setItem('user_session', JSON.stringify(userData));
       if (token) {
-        await AsyncStorage.setItem('auth_token', token);
+        await saveAuthToken(token);
       }
       if (coach) {
         await AsyncStorage.setItem('user_coach', JSON.stringify(coach));
@@ -88,7 +125,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   // AÇÃO DE LOGOUT
   logout: async () => {
     try {
-      await AsyncStorage.multiRemove(['user_session', 'auth_token', 'user_coach', 'user_trial']);
+      await Promise.all([
+        deleteAuthToken(),
+        AsyncStorage.multiRemove(['user_session', 'user_coach', 'user_trial']),
+      ]);
       set({ user: null, token: null, coach: null, trial: null });
     } catch (error) {
       console.error('Failed to clear session:', error);
@@ -100,7 +140,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     try {
       const [sessionData, tokenData, coachData, trialData] = await Promise.all([
         AsyncStorage.getItem('user_session'),
-        AsyncStorage.getItem('auth_token'),
+        loadAuthToken(),
         AsyncStorage.getItem('user_coach'),
         AsyncStorage.getItem('user_trial'),
       ]);

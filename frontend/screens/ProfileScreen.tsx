@@ -620,26 +620,28 @@ export default function ProfileScreen({ navigation }: any) {
             </View>
 
             {/* Painel de Testes de Desenvolvedor */}
-            <View style={styles.devTestPanel}>
-              <Text style={styles.devTestTitle}>{t('profile.devToolsTitle')}</Text>
-              <View style={styles.devTestButtons}>
-                <TouchableOpacity
-                  style={styles.devTestBtn}
-                  onPress={handleDevSimulatePayment}
-                >
-                  <Ionicons name="checkmark-done-outline" size={14} color={colors.accent} />
-                  <Text style={styles.devTestBtnText}>{t('profile.simulateActivation')}</Text>
-                </TouchableOpacity>
+            {__DEV__ ? (
+              <View style={styles.devTestPanel}>
+                <Text style={styles.devTestTitle}>{t('profile.devToolsTitle')}</Text>
+                <View style={styles.devTestButtons}>
+                  <TouchableOpacity
+                    style={styles.devTestBtn}
+                    onPress={handleDevSimulatePayment}
+                  >
+                    <Ionicons name="checkmark-done-outline" size={14} color={colors.accent} />
+                    <Text style={styles.devTestBtnText}>{t('profile.simulateActivation')}</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={[styles.devTestBtn, { borderColor: colors.danger }]}
-                  onPress={handleDevSimulateExpiry}
-                >
-                  <Ionicons name="lock-closed-outline" size={14} color={colors.danger} />
-                  <Text style={[styles.devTestBtnText, { color: colors.danger }]}>{t('profile.simulateExpiry')}</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.devTestBtn, { borderColor: colors.danger }]}
+                    onPress={handleDevSimulateExpiry}
+                  >
+                    <Ionicons name="lock-closed-outline" size={14} color={colors.danger} />
+                    <Text style={[styles.devTestBtnText, { color: colors.danger }]}>{t('profile.simulateExpiry')}</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
+            ) : null}
           </Card>
         )}
 

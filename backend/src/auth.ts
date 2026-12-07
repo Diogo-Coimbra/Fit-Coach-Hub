@@ -2,7 +2,11 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { Role } from '@prisma/client';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fit-ai-tracker-jwt-secret-key-2026-super-secure';
+const jwtSecretFromEnv = process.env.JWT_SECRET?.trim();
+if (process.env.NODE_ENV === 'production' && !jwtSecretFromEnv) {
+  throw new Error('FATAL: A variável de ambiente JWT_SECRET é obrigatória em produção.');
+}
+const JWT_SECRET = jwtSecretFromEnv || 'fit-ai-tracker-jwt-secret-key-2026-super-secure';
 
 export interface AuthUser {
   id: string;

@@ -485,28 +485,30 @@ export default function LoginScreen() {
           </View>
 
           {/* Secção de Testes Rápidos (Dev Mode) */}
-          <View style={[styles.devSection, { borderTopColor: colors.border }]}>
-            <Text style={[styles.devTitle, { color: colors.muted }]}>{t('auth.devSectionTitle')}</Text>
-            <View style={styles.devButtons}>
-              <TouchableOpacity
-                style={[styles.devBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                onPress={() => handleDevLogin('COACH')}
-                disabled={isSubmitting}
-              >
-                <Ionicons name="briefcase-outline" size={16} color={colors.accent} />
-                <Text style={[styles.devBtnText, { color: colors.text }]}>{t('auth.devCoachBtn')}</Text>
-              </TouchableOpacity>
+          {__DEV__ ? (
+            <View style={[styles.devSection, { borderTopColor: colors.border }]}>
+              <Text style={[styles.devTitle, { color: colors.muted }]}>{t('auth.devSectionTitle')}</Text>
+              <View style={styles.devButtons}>
+                <TouchableOpacity
+                  style={[styles.devBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => handleDevLogin('COACH')}
+                  disabled={isSubmitting}
+                >
+                  <Ionicons name="briefcase-outline" size={16} color={colors.accent} />
+                  <Text style={[styles.devBtnText, { color: colors.text }]}>{t('auth.devCoachBtn')}</Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={[styles.devBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                onPress={() => handleDevLogin('CLIENT')}
-                disabled={isSubmitting}
-              >
-                <Ionicons name="body-outline" size={16} color={colors.accent} />
-                <Text style={[styles.devBtnText, { color: colors.text }]}>{t('auth.devClientBtn')}</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.devBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => handleDevLogin('CLIENT')}
+                  disabled={isSubmitting}
+                >
+                  <Ionicons name="body-outline" size={16} color={colors.accent} />
+                  <Text style={[styles.devBtnText, { color: colors.text }]}>{t('auth.devClientBtn')}</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
 

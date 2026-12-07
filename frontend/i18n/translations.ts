@@ -100,6 +100,9 @@ export interface Translations {
     proAccessDesc: string;
     trialDaysLeftDesc: string;
     trialActiveDesc: string;
+    proAccessDescNative: string;
+    trialDaysLeftDescNative: string;
+    trialActiveDescNative: string;
     assignedByCoach: string;
     individualPlan: string;
   };
@@ -285,6 +288,15 @@ export interface Translations {
     featureAI: string;
     featureRetention: string;
     noStripeKeyPrompt: string;
+    nativeAccountBadge: string;
+    nativeInactiveTitle: string;
+    nativeInactiveDesc: string;
+    nativeManagedOutsideNote: string;
+    refreshStatus: string;
+    refreshingStatus: string;
+    statusRefreshedActive: string;
+    statusRefreshedInactive: string;
+    statusRefreshedUpdated: string;
   };
   profile: {
     title: string;
@@ -311,6 +323,8 @@ export interface Translations {
     subActiveDesc: string;
     subExpiredDesc: string;
     subTrialDesc: string;
+    subManagedOutsideDesc: string;
+    subTrialNativeDesc: string;
     manageBillingStripe: string;
     subscribePlanPrice: string;
     devToolsTitle: string;
@@ -710,6 +724,9 @@ export const translations: Record<Language, Translations> = {
       proAccessDesc: 'Acesso profissional ilimitado. Toque para gerir faturação.',
       trialDaysLeftDesc: 'Período de avaliação: {days} dias restantes. Toque para subscrever.',
       trialActiveDesc: 'Avaliação gratuita ativa. Toque para subscrever.',
+      proAccessDescNative: 'Acesso profissional de Personal Trainer ativo.',
+      trialDaysLeftDescNative: 'Período de avaliação: {days} dias restantes.',
+      trialActiveDescNative: 'Período de avaliação ativo.',
       assignedByCoach: 'Atribuído pelo PT {name}',
       individualPlan: 'Plano de treino individual',
     },
@@ -895,6 +912,15 @@ export const translations: Record<Language, Translations> = {
       featureAI: 'Criação acelerada de treinos com Inteligência Artificial',
       featureRetention: 'Painel anti-churn com alertas de abandono de alunos',
       noStripeKeyPrompt: 'A chave de API do Stripe não foi detetada no servidor. Pretende ativar a subscrição através do simulador de desenvolvimento?',
+      nativeAccountBadge: 'CONTA DE TREINADOR',
+      nativeInactiveTitle: 'Conta de Treinador Inativa',
+      nativeInactiveDesc: 'O período de avaliação ou acesso da tua conta de Personal Trainer encontra-se inativo. As contas de treinador são geridas fora da aplicação móvel.',
+      nativeManagedOutsideNote: 'As contas de Personal Trainer são geridas fora da aplicação móvel. Assim que a tua conta estiver ativa, toca em "Atualizar Estado" para desbloquear o acesso.',
+      refreshStatus: 'Atualizar Estado',
+      refreshingStatus: 'A verificar estado...',
+      statusRefreshedActive: 'A tua conta de Personal Trainer está ativa! Acesso desbloqueado.',
+      statusRefreshedInactive: 'O estado da conta foi atualizado, mas o acesso de treinador continua inativo.',
+      statusRefreshedUpdated: 'Estado da conta atualizado com sucesso.',
     },
     profile: {
       title: 'O Teu Perfil',
@@ -921,6 +947,8 @@ export const translations: Record<Language, Translations> = {
       subActiveDesc: 'Tens acesso profissional total sem limites de alunos ou prescrições.',
       subExpiredDesc: 'O teu período de teste terminou. As funcionalidades de treinador estão suspensas.',
       subTrialDesc: 'Aproveita o teu teste de 14 dias sem compromisso antes de iniciar a mensalidade.',
+      subManagedOutsideDesc: 'As contas de Personal Trainer são geridas fora da aplicação móvel.',
+      subTrialNativeDesc: 'O teu período de avaliação de Personal Trainer está ativo. As contas de treinador são geridas fora da aplicação móvel.',
       manageBillingStripe: 'Gerir Faturação no Stripe',
       subscribePlanPrice: 'Subscrever Plano (19,99 €/mês)',
       devToolsTitle: 'Ferramentas de Simulação (Testes):',
@@ -1319,6 +1347,9 @@ export const translations: Record<Language, Translations> = {
       proAccessDesc: 'Unlimited professional access. Tap to manage billing.',
       trialDaysLeftDesc: 'Trial period: {days} days left. Tap to subscribe.',
       trialActiveDesc: 'Free trial active. Tap to subscribe.',
+      proAccessDescNative: 'Personal Trainer professional access is active.',
+      trialDaysLeftDescNative: 'Trial period: {days} days remaining.',
+      trialActiveDescNative: 'Trial period active.',
       assignedByCoach: 'Assigned by Coach {name}',
       individualPlan: 'Individual workout plan',
     },
@@ -1504,6 +1535,15 @@ export const translations: Record<Language, Translations> = {
       featureAI: 'Accelerated workout creation with Artificial Intelligence',
       featureRetention: 'Anti-churn retention panel with inactive student alerts',
       noStripeKeyPrompt: 'Stripe API key is not configured on the server. Would you like to activate the subscription using the development simulator?',
+      nativeAccountBadge: 'COACH ACCOUNT',
+      nativeInactiveTitle: 'Coach Account Inactive',
+      nativeInactiveDesc: 'Your Personal Trainer trial or account access is currently inactive. Coach accounts are managed outside the mobile app.',
+      nativeManagedOutsideNote: 'Coach accounts are managed outside the mobile app. Once your account is active, tap "Refresh Status" to unlock access.',
+      refreshStatus: 'Refresh Status',
+      refreshingStatus: 'Checking status...',
+      statusRefreshedActive: 'Your Personal Trainer account is active! Access unlocked.',
+      statusRefreshedInactive: 'Account status refreshed, but Coach access is still inactive.',
+      statusRefreshedUpdated: 'Account status refreshed successfully.',
     },
     profile: {
       title: 'Your Profile',
@@ -1530,6 +1570,8 @@ export const translations: Record<Language, Translations> = {
       subActiveDesc: 'You have full professional access with no limits on students or plans.',
       subExpiredDesc: 'Your trial period has ended. Coach features are currently suspended.',
       subTrialDesc: 'Enjoy your 14-day trial with no commitment before starting your monthly plan.',
+      subManagedOutsideDesc: 'Personal Trainer accounts are managed outside the mobile app.',
+      subTrialNativeDesc: 'Your Personal Trainer trial period is active. Coach accounts are managed outside the mobile app.',
       manageBillingStripe: 'Manage Billing on Stripe',
       subscribePlanPrice: 'Subscribe Plan (€19.99/month)',
       devToolsTitle: 'Developer Simulation Tools:',
@@ -1928,6 +1970,9 @@ export const translations: Record<Language, Translations> = {
       proAccessDesc: 'Acceso profesional ilimitado. Toca para gestionar facturación.',
       trialDaysLeftDesc: 'Período de prueba: {days} días restantes. Toca para suscribirte.',
       trialActiveDesc: 'Prueba gratuita activa. Toca para suscribirte.',
+      proAccessDescNative: 'Acceso profesional de Entrenador Personal activo.',
+      trialDaysLeftDescNative: 'Período de prueba: {days} días restantes.',
+      trialActiveDescNative: 'Período de prueba activo.',
       assignedByCoach: 'Asignado por el Entrenador {name}',
       individualPlan: 'Plan de entrenamiento individual',
     },
@@ -2113,6 +2158,15 @@ export const translations: Record<Language, Translations> = {
       featureAI: 'Creación acelerada de rutinas con Inteligencia Artificial',
       featureRetention: 'Panel anti-churn con alertas de abandono de alumnos',
       noStripeKeyPrompt: 'La clave de API de Stripe no está configurada en el servidor. ¿Deseas activar la suscripción mediante el simulador de pruebas?',
+      nativeAccountBadge: 'CUENTA DE ENTRENADOR',
+      nativeInactiveTitle: 'Cuenta de Entrenador Inactiva',
+      nativeInactiveDesc: 'El período de prueba o el acceso de tu cuenta de Entrenador Personal se encuentra inactivo. Las cuentas de entrenador se gestionan fuera de la aplicación móvil.',
+      nativeManagedOutsideNote: 'Las cuentas de entrenador se gestionan fuera de la aplicación móvil. Una vez que tu cuenta esté activa, pulsa "Actualizar Estado" para desbloquear el acceso.',
+      refreshStatus: 'Actualizar Estado',
+      refreshingStatus: 'Verificando estado...',
+      statusRefreshedActive: '¡Tu cuenta de Entrenador Personal está activa! Acceso desbloqueado.',
+      statusRefreshedInactive: 'El estado de la cuenta se ha actualizado, pero el acceso de entrenador sigue inactivo.',
+      statusRefreshedUpdated: 'Estado de la cuenta actualizado con éxito.',
     },
     profile: {
       title: 'Tu Perfil',
@@ -2139,6 +2193,8 @@ export const translations: Record<Language, Translations> = {
       subActiveDesc: 'Tienes acceso profesional total sin límite de alumnos ni rutinas.',
       subExpiredDesc: 'Tu período de prueba ha terminado. Las funciones de entrenador están suspendidas.',
       subTrialDesc: 'Disfruta de tu prueba de 14 días sin compromiso antes de iniciar la mensualidad.',
+      subManagedOutsideDesc: 'Las cuentas de Entrenador Personal se gestionan fuera de la aplicación móvil.',
+      subTrialNativeDesc: 'Tu período de prueba de Entrenador Personal está activo. Las cuentas de entrenador se gestionan fuera de la aplicación móvil.',
       manageBillingStripe: 'Gestionar Facturación en Stripe',
       subscribePlanPrice: 'Suscribir Plan (19,99 €/mes)',
       devToolsTitle: 'Herramientas de Simulación (Pruebas):',
@@ -2537,6 +2593,9 @@ export const translations: Record<Language, Translations> = {
       proAccessDesc: 'Accès professionnel illimité. Touchez pour gérer la facturation.',
       trialDaysLeftDesc: 'Période d\'essai : {days} jours restants. Touchez pour vous abonner.',
       trialActiveDesc: 'Essai gratuit actif. Touchez pour vous abonner.',
+      proAccessDescNative: 'Accès professionnel Coach Sportif actif.',
+      trialDaysLeftDescNative: 'Période d\'essai : {days} jours restants.',
+      trialActiveDescNative: 'Période d\'essai actif.',
       assignedByCoach: 'Assigné par le Coach {name}',
       individualPlan: 'Plan d\'entraînement individuel',
     },
@@ -2722,6 +2781,15 @@ export const translations: Record<Language, Translations> = {
       featureAI: 'Création rapide de séances avec Intelligence Artificielle',
       featureRetention: 'Tableau de bord anti-churn avec alertes de suivi',
       noStripeKeyPrompt: 'La clé d\'API Stripe n\'est pas configurée sur le serveur. Souhaitez-vous activer l\'abonnement via le simulateur de développement ?',
+      nativeAccountBadge: 'COMPTE COACH',
+      nativeInactiveTitle: 'Compte Coach Inactif',
+      nativeInactiveDesc: 'La période d\'essai ou l\'accès de votre compte Coach Sportif est actuellement inactif. Les comptes coach sont gérés en dehors de l\'application mobile.',
+      nativeManagedOutsideNote: 'Les comptes coach sont gérés en dehors de l\'application mobile. Une fois votre compte actif, appuyez sur « Actualiser le Statut » pour débloquer l\'accès.',
+      refreshStatus: 'Actualiser le Statut',
+      refreshingStatus: 'Vérification du statut...',
+      statusRefreshedActive: 'Votre compte Coach Sportif est actif ! Accès débloqué.',
+      statusRefreshedInactive: 'Le statut du compte a été actualisé, mais l\'accès coach reste inactif.',
+      statusRefreshedUpdated: 'Statut du compte actualisé avec succès.',
     },
     profile: {
       title: 'Votre Profil',
@@ -2748,6 +2816,8 @@ export const translations: Record<Language, Translations> = {
       subActiveDesc: 'Vous bénéficiez d\'un accès professionnel complet sans limite d\'élèves.',
       subExpiredDesc: 'Votre période d\'essai est terminée. Les fonctionnalités de coach sont suspendues.',
       subTrialDesc: 'Profitez de vos 14 jours d\'essai sans engagement avant d\'activer votre abonnement.',
+      subManagedOutsideDesc: 'Les comptes Coach Sportif sont gérés en dehors de l\'application mobile.',
+      subTrialNativeDesc: 'Votre période d\'essai Coach Sportif est active. Les comptes coach sont gérés en dehors de l\'application mobile.',
       manageBillingStripe: 'Gérer la Facturation sur Stripe',
       subscribePlanPrice: 'S\'abonner au Plan (19,99 €/mois)',
       devToolsTitle: 'Outils de Simulation (Développeur) :',

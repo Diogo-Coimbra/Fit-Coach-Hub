@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  Platform,
 } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,11 +33,40 @@ export default function SubscriptionPaywallModal({
   const { colors, mode } = useTheme();
   const { t } = useLanguage();
   const styles = useMemo(() => getStyles(colors), [colors]);
+  const isWeb = Platform.OS === 'web';
   const [isLoading, setIsLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
 
-  // Iniciar Checkout no Stripe
+  // Atualizar estado da conta a partir do servidor (usado em mobile nativo e pós-checkout web)
+  const handleRefreshStatus = async () => {
+    try {
+      setIsRefreshing(true);
+      const meRes = await api.get('/api/auth/me');
+      if (meRes?.user) await setUser(meRes.user);
+      if (meRes?.trial !== undefined) setTrial(meRes.trial);
+
+      const isNowActive =
+        meRes?.user?.subscriptionStatus === 'active' ||
+        (meRes?.trial && !meRes.trial.isExpired);
+
+      if (isNowActive) {
+        Alert.alert(t('common.success'), t('subscription.statusRefreshedActive'));
+        if (onDismiss) onDismiss();
+      } else {
+        Alert.alert(t('common.attention'), t('subscription.statusRefreshedInactive'));
+      }
+    } catch (error: any) {
+      console.error('Erro ao atualizar estado da subscrição:', error);
+      Alert.alert(t('common.error'), error.message || t('common.error'));
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  // Iniciar Checkout no Stripe (exclusivo para Web - conformidade App Store 3.1.1 / Google Play)
   const handleStripeCheckout = async () => {
+    if (!isWeb) return;
     try {
       setIsLoading(true);
       const res = await api.post('/api/subscription/create-checkout');
@@ -72,8 +102,9 @@ export default function SubscriptionPaywallModal({
     }
   };
 
-  // Abrir Portal de Faturação Stripe (Customer Portal)
+  // Abrir Portal de Faturação Stripe (exclusivo para Web)
   const handleOpenBillingPortal = async () => {
+    if (!isWeb) return;
     try {
       setIsLoading(true);
       const res = await api.post('/api/subscription/portal');
@@ -125,85 +156,129 @@ export default function SubscriptionPaywallModal({
           ) : null}
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-            {/* Tag de Destaque */}
-            <View style={styles.badge}>
-              <Ionicons name="shield-checkmark-outline" size={14} color={colors.accent} />
-              <Text style={styles.badgeText}>{t('subscription.proBadge')}</Text>
-            </View>
+            {isWeb ? (
+              <>
+                {/* Tag de Destaque */}
+                <View style={styles.badge}>
+                  <Ionicons name="shield-checkmark-outline" size={14} color={colors.accent} />
+                  <Text style={styles.badgeText}>{t('subscription.proBadge')}</Text>
+                </View>
 
-            <Text style={styles.title}>{t('subscription.proTitle')}</Text>
-            <Text style={styles.subtitle}>
-              {canDismiss
-                ? t('subscription.activeDesc')
-                : t('subscription.trialExpiredDesc')}
-            </Text>
+                <Text style={styles.title}>{t('subscription.proTitle')}</Text>
+                <Text style={styles.subtitle}>
+                  {canDismiss
+                    ? t('subscription.activeDesc')
+                    : t('subscription.trialExpiredDesc')}
+                </Text>
 
-            {/* Cartão de Preço */}
-            <View style={styles.pricingCard}>
-              <View style={styles.priceRow}>
-                <Text style={styles.priceAmount}>{t('subscription.pricePerMonth')}</Text>
-              </View>
-              <Text style={styles.priceNote}>{t('subscription.cancelAnytime')}</Text>
-            </View>
+                {/* Cartão de Preço */}
+                <View style={styles.pricingCard}>
+                  <View style={styles.priceRow}>
+                    <Text style={styles.priceAmount}>{t('subscription.pricePerMonth')}</Text>
+                  </View>
+                  <Text style={styles.priceNote}>{t('subscription.cancelAnytime')}</Text>
+                </View>
 
-            {/* Vantagens */}
-            <View style={styles.featuresList}>
-              <View style={styles.featureItem}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
-                <Text style={styles.featureText}>{t('subscription.featureUnlimitedStudents')}</Text>
-              </View>
+                {/* Vantagens */}
+                <View style={styles.featuresList}>
+                  <View style={styles.featureItem}>
+                    <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                    <Text style={styles.featureText}>{t('subscription.featureUnlimitedStudents')}</Text>
+                  </View>
 
-              <View style={styles.featureItem}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
-                <Text style={styles.featureText}>{t('subscription.featureTemplates')}</Text>
-              </View>
+                  <View style={styles.featureItem}>
+                    <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                    <Text style={styles.featureText}>{t('subscription.featureTemplates')}</Text>
+                  </View>
 
-              <View style={styles.featureItem}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
-                <Text style={styles.featureText}>{t('subscription.featureNutrition')}</Text>
-              </View>
+                  <View style={styles.featureItem}>
+                    <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                    <Text style={styles.featureText}>{t('subscription.featureNutrition')}</Text>
+                  </View>
 
-              <View style={styles.featureItem}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
-                <Text style={styles.featureText}>{t('subscription.featureAssessments')}</Text>
-              </View>
+                  <View style={styles.featureItem}>
+                    <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                    <Text style={styles.featureText}>{t('subscription.featureAssessments')}</Text>
+                  </View>
 
-              <View style={styles.featureItem}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
-                <Text style={styles.featureText}>{t('subscription.featureAI')}</Text>
-              </View>
+                  <View style={styles.featureItem}>
+                    <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                    <Text style={styles.featureText}>{t('subscription.featureAI')}</Text>
+                  </View>
 
-              <View style={styles.featureItem}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
-                <Text style={styles.featureText}>{t('subscription.featureRetention')}</Text>
-              </View>
-            </View>
+                  <View style={styles.featureItem}>
+                    <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                    <Text style={styles.featureText}>{t('subscription.featureRetention')}</Text>
+                  </View>
+                </View>
 
-            {/* Botão Primário: Checkout Stripe */}
-            <TouchableOpacity
-              style={styles.primaryBtn}
-              onPress={handleStripeCheckout}
-              disabled={isLoading || isSimulating}
-              activeOpacity={0.8}
-            >
-              {isLoading ? (
-                <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} size="small" />
-              ) : (
-                <>
-                  <Ionicons name="card-outline" size={18} color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
-                  <Text style={[styles.primaryBtnText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
-                    {t('subscription.activateStripe')}
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
+                {/* Botão Primário: Checkout Stripe (apenas Web) */}
+                <TouchableOpacity
+                  style={styles.primaryBtn}
+                  onPress={handleStripeCheckout}
+                  disabled={isLoading || isSimulating}
+                  activeOpacity={0.8}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} size="small" />
+                  ) : (
+                    <>
+                      <Ionicons name="card-outline" size={18} color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
+                      <Text style={[styles.primaryBtnText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                        {t('subscription.activateStripe')}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                {/* Vista Mobile Nativa (Conforme App Store 3.1.1 / Google Play: sem preços, links externos ou CTAs de pagamento) */}
+                <View style={styles.badge}>
+                  <Ionicons name="information-circle-outline" size={14} color={colors.accent} />
+                  <Text style={styles.badgeText}>{t('subscription.nativeAccountBadge')}</Text>
+                </View>
+
+                <Text style={styles.title}>{t('subscription.nativeInactiveTitle')}</Text>
+                <Text style={styles.subtitle}>{t('subscription.nativeInactiveDesc')}</Text>
+
+                <View style={styles.nativeInfoCard}>
+                  <Ionicons name="briefcase-outline" size={22} color={colors.accent} style={{ marginBottom: 8 }} />
+                  <Text style={styles.nativeInfoText}>{t('subscription.nativeManagedOutsideNote')}</Text>
+                </View>
+
+                {/* Botão Primário Nativo: Atualizar Estado da Conta */}
+                <TouchableOpacity
+                  style={styles.primaryBtn}
+                  onPress={handleRefreshStatus}
+                  disabled={isRefreshing || isSimulating}
+                  activeOpacity={0.8}
+                >
+                  {isRefreshing ? (
+                    <>
+                      <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} size="small" />
+                      <Text style={[styles.primaryBtnText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                        {t('subscription.refreshingStatus')}
+                      </Text>
+                    </>
+                  ) : (
+                    <>
+                      <Ionicons name="refresh-outline" size={18} color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
+                      <Text style={[styles.primaryBtnText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                        {t('subscription.refreshStatus')}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </>
+            )}
 
             {/* Botão Secundário: Teste de Demonstração Dev */}
             {__DEV__ ? (
               <TouchableOpacity
                 style={styles.devSimBtn}
                 onPress={handleSimulatePayment}
-                disabled={isLoading || isSimulating}
+                disabled={isLoading || isRefreshing || isSimulating}
               >
                 {isSimulating ? (
                   <ActivityIndicator color={colors.accent} size="small" />
@@ -215,7 +290,7 @@ export default function SubscriptionPaywallModal({
 
             {/* Opções Auxiliares */}
             <View style={styles.footerOptions}>
-              {user?.stripeCustomerId ? (
+              {isWeb && user?.stripeCustomerId ? (
                 <TouchableOpacity
                   style={styles.footerBtn}
                   onPress={handleOpenBillingPortal}
@@ -302,6 +377,23 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
     paddingVertical: 18,
     alignItems: 'center',
     marginBottom: 20,
+  },
+  nativeInfoCard: {
+    width: '100%',
+    backgroundColor: colors.surface2,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: 18,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  nativeInfoText: {
+    color: colors.text,
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 20,
   },
   priceRow: {
     flexDirection: 'row',

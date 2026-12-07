@@ -9,6 +9,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
@@ -30,6 +31,7 @@ export default function ProfileScreen({ navigation }: any) {
   const { language, setLanguage, t } = useLanguage();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const isCoach = user?.role === 'COACH';
+  const isWeb = Platform.OS === 'web';
 
   const [profilePic, setProfilePic] = useState(user?.picture);
   const [imageError, setImageError] = useState(false);
@@ -49,6 +51,7 @@ export default function ProfileScreen({ navigation }: any) {
   const [isLinkingCoach, setIsLinkingCoach] = useState(false);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const [showPaywallModal, setShowPaywallModal] = useState(false);
+  const [isRefreshingStatus, setIsRefreshingStatus] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
@@ -262,6 +265,7 @@ export default function ProfileScreen({ navigation }: any) {
   };
 
   const handleOpenStripePortal = async () => {
+    if (!isWeb) return;
     try {
       const res = await api.post('/api/subscription/portal');
       if (res.portalUrl) {
@@ -269,6 +273,20 @@ export default function ProfileScreen({ navigation }: any) {
       }
     } catch (err: any) {
       Alert.alert(t('profile.stripePortal'), err.message || t('common.error'));
+    }
+  };
+
+  const handleRefreshSubscriptionStatus = async () => {
+    try {
+      setIsRefreshingStatus(true);
+      const meData = await api.get('/api/auth/me');
+      if (meData?.user) await setUser(meData.user);
+      if (meData?.trial !== undefined) setTrial(meData.trial);
+      Alert.alert(t('common.success'), t('subscription.statusRefreshedUpdated'));
+    } catch (err: any) {
+      Alert.alert(t('common.error'), err.message || t('common.error'));
+    } finally {
+      setIsRefreshingStatus(false);
     }
   };
 
@@ -475,10 +493,14 @@ export default function ProfileScreen({ navigation }: any) {
               <View style={styles.saasRow}>
                 <Text style={styles.saasLabel}>{t('common.status')}:</Text>
                 <Text style={styles.saasValue}>
-                  {trial?.isExpired ? t('subscription.statusExpired') : t('subscription.statusTrial')}
+                  {user?.subscriptionStatus === 'active'
+                    ? t('subscription.statusActive')
+                    : trial?.isExpired
+                    ? t('subscription.statusExpired')
+                    : t('subscription.statusTrial')}
                 </Text>
               </View>
-              {trial?.daysLeft !== undefined && (
+              {user?.subscriptionStatus !== 'active' && trial?.daysLeft !== undefined && (
                 <View style={styles.saasRow}>
                   <Text style={styles.saasLabel}>{t('subscription.daysLeftTrial')}:</Text>
                   <Text style={[styles.saasValue, { color: colors.accent, fontWeight: '700' }]}>
@@ -591,30 +613,54 @@ export default function ProfileScreen({ navigation }: any) {
 
             <Text style={styles.subCardDescription}>
               {user?.subscriptionStatus === 'active'
-                ? t('profile.subActiveDesc')
+                ? isWeb
+                  ? t('profile.subActiveDesc')
+                  : `${t('profile.subActiveDesc')} ${t('profile.subManagedOutsideDesc')}`
                 : trial?.isExpired
-                ? t('profile.subExpiredDesc')
-                : t('profile.subTrialDesc')}
+                ? isWeb
+                  ? t('profile.subExpiredDesc')
+                  : t('subscription.nativeInactiveDesc')
+                : isWeb
+                ? t('profile.subTrialDesc')
+                : t('profile.subTrialNativeDesc')}
             </Text>
 
             <View style={styles.subActionRow}>
-              {user?.subscriptionStatus === 'active' ? (
-                <TouchableOpacity
-                  style={styles.manageSubBtn}
-                  onPress={handleOpenStripePortal}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name="card-outline" size={16} color={colors.accent} />
-                  <Text style={styles.manageSubBtnText}>{t('profile.manageBillingStripe')}</Text>
-                </TouchableOpacity>
+              {isWeb ? (
+                user?.subscriptionStatus === 'active' ? (
+                  <TouchableOpacity
+                    style={styles.manageSubBtn}
+                    onPress={handleOpenStripePortal}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="card-outline" size={16} color={colors.accent} />
+                    <Text style={styles.manageSubBtnText}>{t('profile.manageBillingStripe')}</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.subscribeBtn}
+                    onPress={() => setShowPaywallModal(true)}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="shield-checkmark" size={16} color={colors.bg} />
+                    <Text style={styles.subscribeBtnText}>{t('profile.subscribePlanPrice')}</Text>
+                  </TouchableOpacity>
+                )
               ) : (
                 <TouchableOpacity
-                  style={styles.subscribeBtn}
-                  onPress={() => setShowPaywallModal(true)}
+                  style={styles.manageSubBtn}
+                  onPress={handleRefreshSubscriptionStatus}
+                  disabled={isRefreshingStatus}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="shield-checkmark" size={16} color={colors.bg} />
-                  <Text style={styles.subscribeBtnText}>{t('profile.subscribePlanPrice')}</Text>
+                  {isRefreshingStatus ? (
+                    <ActivityIndicator size="small" color={colors.accent} />
+                  ) : (
+                    <Ionicons name="refresh-outline" size={16} color={colors.accent} />
+                  )}
+                  <Text style={styles.manageSubBtnText}>
+                    {isRefreshingStatus ? t('subscription.refreshingStatus') : t('subscription.refreshStatus')}
+                  </Text>
                 </TouchableOpacity>
               )}
             </View>

@@ -29,6 +29,7 @@ export default function DashboardScreen({ navigation }: any) {
   const { t } = useLanguage();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const isCoach = user?.role === 'COACH';
+  const isWeb = Platform.OS === 'web';
   const isLocked = isCoach && !!trial?.isExpired && user?.subscriptionStatus !== 'active';
 
   // Estados Comuns
@@ -284,10 +285,16 @@ export default function DashboardScreen({ navigation }: any) {
                 </TouchableOpacity>
               </View>
 
-              {/* Banner de Subscrição / Trial */}
+              {/* Banner de Subscrição / Trial (Web abre Stripe; Mobile Nativo é apenas informativo sem CTA de pagamento) */}
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() => setShowPaywallModal(true)}
+                onPress={() => {
+                  if (isWeb) {
+                    setShowPaywallModal(true);
+                  } else {
+                    navigation.navigate('Profile');
+                  }
+                }}
               >
                 <Card style={styles.trialCard}>
                   <View style={styles.trialContent}>
@@ -304,10 +311,16 @@ export default function DashboardScreen({ navigation }: any) {
                       </Text>
                       <Text style={styles.trialDesc}>
                         {user?.subscriptionStatus === 'active'
-                          ? t('dashboard.proAccessDesc')
+                          ? isWeb
+                            ? t('dashboard.proAccessDesc')
+                            : t('dashboard.proAccessDescNative')
                           : trial?.daysLeft !== undefined
-                          ? t('dashboard.trialDaysLeftDesc', { days: trial.daysLeft })
-                          : t('dashboard.trialActiveDesc')}
+                          ? isWeb
+                            ? t('dashboard.trialDaysLeftDesc', { days: trial.daysLeft })
+                            : t('dashboard.trialDaysLeftDescNative', { days: trial.daysLeft })
+                          : isWeb
+                          ? t('dashboard.trialActiveDesc')
+                          : t('dashboard.trialActiveDescNative')}
                       </Text>
                     </View>
                     <Ionicons name="chevron-forward" size={16} color={colors.muted} />
@@ -438,9 +451,9 @@ export default function DashboardScreen({ navigation }: any) {
           onClientAdded={fetchCoachData}
         />
 
-        {/* Modal Paywall / Subscrição Stripe */}
+        {/* Modal Paywall / Estado de Conta (Web: Stripe Checkout; Nativo: Estado Neutro + Atualizar Estado) */}
         <SubscriptionPaywallModal
-          visible={isLocked || showPaywallModal}
+          visible={isLocked || (isWeb && showPaywallModal)}
           canDismiss={!isLocked}
           onDismiss={() => setShowPaywallModal(false)}
         />

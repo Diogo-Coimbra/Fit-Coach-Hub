@@ -4,6 +4,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config();
 import express, { Response, NextFunction } from 'express';
 import cors from 'cors';
+import crypto from 'crypto';
 import fs from 'fs';
 import Stripe from 'stripe';
 import { OAuth2Client } from 'google-auth-library';
@@ -24,6 +25,7 @@ import { notifyUser, notifyCoachesOfClient, sendExpoPushNotification } from './n
 import { sendPasswordResetEmail } from './email';
 import { renderLegalPage, privacyPolicyHtml, termsOfServiceHtml } from './legalPages';
 import { verifyAppleIdentityToken } from './appleAuth';
+import { processTrialReminders } from './trialReminders';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -99,6 +101,12 @@ function generateInviteCode(): string {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return code;
+}
+
+// Helper para remover campos sensíveis do objeto User antes de devolver na API
+function sanitizeUser<T extends Record<string, any>>(user: T): Omit<T, 'password' | 'resetToken' | 'resetTokenExpiry'> {
+  const { password, resetToken, resetTokenExpiry, ...safe } = user;
+  return safe;
 }
 
 // Helper para extrair string limpa de req.params ou req.query no Express 5
@@ -275,7 +283,7 @@ app.post('/api/auth/register', async (req, res) => {
 
     res.status(201).json({
       message: 'Conta criada com sucesso!',
-      user,
+      user: sanitizeUser(user),
       token: jwtToken,
       coach: null,
       trial: getTrialInfo(user),
@@ -334,7 +342,7 @@ app.post('/api/auth/login', async (req, res) => {
 
     res.status(200).json({
       message: 'Sessão iniciada com sucesso!',
-      user,
+      user: sanitizeUser(user),
       token: jwtToken,
       coach,
       trial: getTrialInfo(user),
@@ -595,7 +603,7 @@ app.post('/api/auth/google', async (req, res) => {
     console.log(`✅ Utilizador autenticado via Google: ${user.name} (${user.role})`);
     res.status(200).json({
       message: 'Sucesso!',
-      user,
+      user: sanitizeUser(user),
       token: jwtToken,
       coach,
       trial: getTrialInfo(user),
@@ -691,7 +699,7 @@ app.post('/api/auth/apple', async (req, res) => {
     console.log(`✅ Utilizador autenticado via Apple: ${user.name} (${user.role})`);
     res.status(200).json({
       message: 'Sucesso!',
-      user,
+      user: sanitizeUser(user),
       token: jwtToken,
       coach,
       trial: getTrialInfo(user),
@@ -747,7 +755,7 @@ app.post('/api/auth/dev-login', async (req, res) => {
 
     res.status(200).json({
       message: 'Dev login com sucesso!',
-      user,
+      user: sanitizeUser(user),
       token: jwtToken,
       coach,
       trial: getTrialInfo(user),
@@ -768,7 +776,7 @@ app.get('/api/auth/me', authenticateToken, async (req: AuthenticatedRequest, res
         coaches: {
           include: {
             coach: {
-              select: { id: true, name: true, email: true, picture: true },
+              select: { id: true, name: true, email: true, picture: true, coachBrandName: true },
             },
           },
         },
@@ -782,7 +790,7 @@ app.get('/api/auth/me', authenticateToken, async (req: AuthenticatedRequest, res
     const assignedCoach = user.coaches.length > 0 ? user.coaches[0].coach : null;
 
     res.status(200).json({
-      user,
+      user: sanitizeUser(user),
       coach: assignedCoach,
       trial: getTrialInfo(user),
     });
@@ -820,7 +828,7 @@ app.post('/api/auth/switch-role', authenticateToken, async (req: AuthenticatedRe
     console.log(`Utilizador ${updatedUser.name} mudou para o papel: ${newRole}`);
     res.status(200).json({
       message: 'Papel atualizado com sucesso.',
-      user: updatedUser,
+      user: sanitizeUser(updatedUser),
       token: newToken,
       trial: getTrialInfo(updatedUser),
     });
@@ -3244,6 +3252,12 @@ app.post('/api/subscription/create-checkout', authenticateToken, async (req: Aut
     }
 
     if (!stripe) {
+      if (process.env.NODE_ENV === 'production') {
+        console.error('❌ STRIPE_SECRET_KEY não configurada em produção.');
+        return res.status(503).json({
+          error: 'O serviço de pagamentos está temporariamente indisponível. Tenta novamente mais tarde.',
+        });
+      }
       console.warn('⚠️ Stripe API Secret Key não configurada. A disponibilizar modo de simulação.');
       return res.status(200).json({
         simulated: true,
@@ -3478,6 +3492,38 @@ app.post('/api/subscription/dev-simulate-expiry', authenticateToken, async (req:
   } catch (error) {
     console.error('Erro ao simular expiração:', error);
     res.status(500).json({ error: 'Erro ao simular expiração de teste.' });
+  }
+});
+
+// Endpoint interno protegido por CRON_SECRET para disparo diário de emails de fim de trial (Resend)
+app.post('/api/internal/cron/trial-reminders', async (req, res) => {
+  const cronSecret = process.env.CRON_SECRET?.trim();
+
+  if (!cronSecret) {
+    if (process.env.NODE_ENV === 'production') {
+      console.error('❌ CRON_SECRET não configurado em produção.');
+      return res.status(503).json({ error: 'Serviço de cron não configurado.' });
+    }
+  } else {
+    const authHeader = req.headers['authorization'] || '';
+    const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const expectedBuf = Buffer.from(cronSecret);
+    const providedBuf = Buffer.from(provided);
+
+    if (
+      expectedBuf.length !== providedBuf.length ||
+      !crypto.timingSafeEqual(expectedBuf, providedBuf)
+    ) {
+      return res.status(401).json({ error: 'Não autorizado.' });
+    }
+  }
+
+  try {
+    const summary = await processTrialReminders(prisma);
+    res.status(200).json({ success: true, ...summary });
+  } catch (error) {
+    console.error('❌ Erro ao processar lembretes de trial:', error);
+    res.status(500).json({ error: 'Erro ao processar lembretes de período experimental.' });
   }
 });
 

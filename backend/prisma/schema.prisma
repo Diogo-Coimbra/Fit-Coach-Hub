@@ -32,10 +32,12 @@ model User {
   dailyFat      Int          @default(80)
 
   // Subscrição e Período de Testes (PT SaaS)
-  trialEndsAt          DateTime?
-  stripeCustomerId     String?
-  stripeSubscriptionId String?
-  subscriptionStatus   String?      @default("trialing")
+  trialEndsAt             DateTime?
+  trialReminder3dSentAt   DateTime?
+  trialExpiredEmailSentAt DateTime?
+  stripeCustomerId        String?
+  stripeSubscriptionId    String?
+  subscriptionStatus      String?      @default("trialing")
 
   // Notificações Push (Expo)
   pushToken            String?

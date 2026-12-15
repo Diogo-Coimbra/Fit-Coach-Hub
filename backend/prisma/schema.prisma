@@ -270,3 +270,9 @@ model ChatMessage {
   @@index([clientId])
   @@index([coachId])
 }
+
+model TrialHistory {
+  id             String   @id @default(uuid())
+  identifierHash String   @unique
+  createdAt      DateTime @default(now())
+}

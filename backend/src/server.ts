@@ -26,6 +26,7 @@ import { sendPasswordResetEmail } from './email';
 import { renderLegalPage, privacyPolicyHtml, termsOfServiceHtml } from './legalPages';
 import { verifyAppleIdentityToken } from './appleAuth';
 import { processTrialReminders } from './trialReminders';
+import { hasUsedCoachTrial, recordCoachTrialUsed } from './trialGuard';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -264,7 +265,14 @@ app.post('/api/auth/register', async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(cleanPass, 10);
-    const trialEndsAt = selectedRole === 'COACH' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : null;
+    const alreadyUsedTrial =
+      selectedRole === 'COACH'
+        ? await hasUsedCoachTrial(prisma, { email: cleanEmail })
+        : false;
+    const trialEndsAt =
+      selectedRole === 'COACH' && !alreadyUsedTrial
+        ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+        : null;
 
     const user = await prisma.user.create({
       data: {
@@ -273,10 +281,19 @@ app.post('/api/auth/register', async (req, res) => {
         password: hashedPassword,
         role: selectedRole,
         trialEndsAt,
-        subscriptionStatus: selectedRole === 'COACH' ? 'trialing' : undefined,
+        subscriptionStatus:
+          selectedRole === 'COACH'
+            ? alreadyUsedTrial
+              ? 'expired'
+              : 'trialing'
+            : undefined,
         weeklyGoal: 3,
       },
     });
+
+    if (selectedRole === 'COACH') {
+      await recordCoachTrialUsed(prisma, { email: cleanEmail });
+    }
 
     const jwtToken = generateToken(user);
     console.log(`✅ Nova conta registada: ${user.name} (${user.email}) - Perfil: ${user.role}`);
@@ -466,8 +483,23 @@ app.delete('/api/users/me', authenticateToken, async (req: AuthenticatedRequest,
 
     const userRecord = await prisma.user.findUnique({
       where: { id: userId },
-      select: { stripeSubscriptionId: true },
+      select: {
+        role: true,
+        email: true,
+        googleId: true,
+        appleId: true,
+        stripeSubscriptionId: true,
+      },
     });
+
+    // Registar hashes anónimos antes de eliminar conta COACH para impedir repetição de trial
+    if (userRecord?.role === 'COACH') {
+      await recordCoachTrialUsed(prisma, {
+        email: userRecord.email,
+        googleId: userRecord.googleId,
+        appleId: userRecord.appleId,
+      });
+    }
 
     if (userRecord?.stripeSubscriptionId && stripe) {
       try {
@@ -556,7 +588,6 @@ app.post('/api/auth/google', async (req, res) => {
 
     const cleanEmail = payload.email.trim().toLowerCase();
     const selectedRole: Role = role === 'COACH' ? 'COACH' : 'CLIENT';
-    const trialEndsAt = selectedRole === 'COACH' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : null;
 
     let user = await prisma.user.findUnique({ where: { googleId: payload.sub } });
 
@@ -571,6 +602,15 @@ app.post('/api/auth/google', async (req, res) => {
           },
         });
       } else {
+        const alreadyUsedTrial =
+          selectedRole === 'COACH'
+            ? await hasUsedCoachTrial(prisma, { email: cleanEmail, googleId: payload.sub })
+            : false;
+        const trialEndsAt =
+          selectedRole === 'COACH' && !alreadyUsedTrial
+            ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+            : null;
+
         user = await prisma.user.create({
           data: {
             googleId: payload.sub,
@@ -579,9 +619,18 @@ app.post('/api/auth/google', async (req, res) => {
             picture: payload.picture,
             role: selectedRole,
             trialEndsAt,
-            subscriptionStatus: selectedRole === 'COACH' ? 'trialing' : undefined,
+            subscriptionStatus:
+              selectedRole === 'COACH'
+                ? alreadyUsedTrial
+                  ? 'expired'
+                  : 'trialing'
+                : undefined,
           },
         });
+
+        if (selectedRole === 'COACH') {
+          await recordCoachTrialUsed(prisma, { email: cleanEmail, googleId: payload.sub });
+        }
       }
     }
 
@@ -633,7 +682,6 @@ app.post('/api/auth/apple', async (req, res) => {
         : undefined);
 
     const selectedRole: Role = role === 'COACH' ? 'COACH' : 'CLIENT';
-    const trialEndsAt = selectedRole === 'COACH' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : null;
 
     // Extrair nome apenas se fornecido pela Apple (enviado apenas no 1.º login)
     let resolvedName = '';
@@ -668,6 +716,15 @@ app.post('/api/auth/apple', async (req, res) => {
           ? verifiedEmail.split('@')[0]
           : 'Utilizador Apple');
 
+      const alreadyUsedTrial =
+        selectedRole === 'COACH'
+          ? await hasUsedCoachTrial(prisma, { email: verifiedEmail, appleId: appleSub })
+          : false;
+      const trialEndsAt =
+        selectedRole === 'COACH' && !alreadyUsedTrial
+          ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+          : null;
+
       user = await prisma.user.create({
         data: {
           appleId: appleSub,
@@ -675,10 +732,19 @@ app.post('/api/auth/apple', async (req, res) => {
           name: finalName,
           role: selectedRole,
           trialEndsAt,
-          subscriptionStatus: selectedRole === 'COACH' ? 'trialing' : undefined,
+          subscriptionStatus:
+            selectedRole === 'COACH'
+              ? alreadyUsedTrial
+                ? 'expired'
+                : 'trialing'
+              : undefined,
           weeklyGoal: 3,
         },
       });
+
+      if (selectedRole === 'COACH') {
+        await recordCoachTrialUsed(prisma, { email: verifiedEmail, appleId: appleSub });
+      }
     }
 
     const jwtToken = generateToken(user);

@@ -138,7 +138,7 @@ export default function PrivacyTermsModal({ visible, onClose }: PrivacyTermsModa
             style={[styles.confirmBtn, { backgroundColor: colors.accent }]}
             onPress={onClose}
           >
-            <Text style={[styles.confirmBtnText, { color: colors.bg }]}>{t('privacyTerms.agreeBtn')}</Text>
+            <Text style={[styles.confirmBtnText, { color: '#FFFFFF' }]}>{t('privacyTerms.agreeBtn')}</Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -176,6 +176,9 @@ const styles = StyleSheet.create({
   content: {
     padding: space.lg,
     paddingBottom: 50,
+    width: '100%',
+    maxWidth: 820,
+    alignSelf: 'center',
   },
   badge: {
     flexDirection: 'row',

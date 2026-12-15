@@ -515,6 +515,8 @@ export interface Translations {
     machineAltTag: string;
   };
   privacyTerms: {
+    headerTitle: string;
+    headerSub: string;
     badgeText: string;
     sec1Title: string;
     sec1Text: string;
@@ -1141,6 +1143,8 @@ export const translations: Record<Language, Translations> = {
       machineAltTag: 'Em Máquina',
     },
     privacyTerms: {
+      headerTitle: 'Termos de Uso & Privacidade',
+      headerSub: 'Fit Coach Hub · Proteção de Dados (RGPD)',
       badgeText: 'Atualizado em Setembro de 2026 · Conforme com RGPD & App Store',
       sec1Title: '1. Objeto e Âmbito da Aplicação',
       sec1Text: 'A presente plataforma tem como objetivo proporcionar a Personal Trainers e respetivos alunos um ambiente digital para prescrição de treinos, monitorização de cargas, registo nutricional, check-ins de evolução corporal e comunicação direta. Ao utilizar a aplicação, o utilizador declara aceitar os presentes Termos de Uso.',
@@ -1150,7 +1154,7 @@ export const translations: Record<Language, Translations> = {
       sec2Bullet2: 'Dados Fisiológicos e de Saúde: Peso corporal, percentagem de massa gorda, registo de treinos efetuados, feedback de fadiga (RPE) e eventuais indicações de dor ou desconforto articular reportadas voluntariamente.',
       sec2Bullet3: 'Fotografias de Evolução Corporal: Fotos enviadas nos check-ins semanais (frente, costas, perfil) com a finalidade exclusiva de avaliação técnica comparativa ("Antes & Depois") pelo treinador atribuído.',
       sec3Title: '3. Confidencialidade e Isolamento dos Dados',
-      sec3Text: 'Todos os dados de saúde, registos de treino, fotografias e mensagens trocadas no chat são estritamente confidenciais e isolados. Nenhum aluno tem acesso a dados de outros alunos. O acesso aos dados do aluno está estritamente restrito ao Personal Trainer com quem o aluno estabeleceu uma ligação consented por código de convite.',
+      sec3Text: 'Todos os dados de saúde, registos de treino, fotografias e mensagens trocadas no chat são estritamente confidenciais e isolados. Nenhum aluno tem acesso a dados de outros alunos. O acesso aos dados do aluno está estritamente restrito ao Personal Trainer com quem o aluno estabeleceu uma ligação consentida por código de convite.',
       sec4Title: '4. Segurança e Armazenamento',
       sec4Text: 'Adotamos medidas técnicas robustas de salvaguarda:',
       sec4Bullet1: 'Palavras-passe encriptadas unidirecionalmente com o algoritmo BCrypt com salt hashing.',
@@ -1165,7 +1169,7 @@ export const translations: Record<Language, Translations> = {
       sec6Text: 'Em estrito cumprimento das diretrizes de privacidade internacionais e da Apple App Store (Diretriz 5.1.1(v)), o utilizador tem a faculdade de eliminar permanentemente a sua conta diretamente dentro da aplicação através do botão "Eliminar Conta" disponível nas definições do seu Perfil.',
       sec6Subtext: 'A eliminação da conta é imediata, irreversível e remove em cascata todos os treinos, registos de séries, diários de refeições, check-ins, fotografias de evolução, ficheiros de áudio e histórico de conversas dos nossos servidores.',
       sec7Title: '7. Contacto e Suporte',
-      sec7Text: 'Para qualquer esclarecimento, exercício dos seus direitos de privacidade ou suporte técnico, poderá contactar a equipa através do endereço: suporte@fit-ai.app.',
+      sec7Text: 'Para qualquer esclarecimento, exercício dos seus direitos de privacidade ou suporte técnico, poderá contactar a equipa através do endereço: suporte@fitcoachhub.com.',
       agreeBtn: 'Compreendi e Concordo',
     },
     weeklyCheckIn: {
@@ -1766,6 +1770,8 @@ export const translations: Record<Language, Translations> = {
       machineAltTag: 'Machine',
     },
     privacyTerms: {
+      headerTitle: 'Terms of Use & Privacy Policy',
+      headerSub: 'Fit Coach Hub · Data Protection (GDPR)',
       badgeText: 'Updated September 2026 · Compliant with GDPR & App Store',
       sec1Title: '1. Purpose and Scope of Application',
       sec1Text: 'This platform aims to provide Personal Trainers and their trainees with a digital environment for workout prescription, load tracking, nutritional logs, physical evolution check-ins, and direct messaging. By using the app, the user agrees to these Terms of Use.',
@@ -2391,6 +2397,8 @@ export const translations: Record<Language, Translations> = {
       machineAltTag: 'En Máquina',
     },
     privacyTerms: {
+      headerTitle: 'Términos de Uso y Privacidad',
+      headerSub: 'Fit Coach Hub · Protección de Datos (RGPD)',
       badgeText: 'Actualizado en Septiembre de 2026 · Conforme a RGPD y App Store',
       sec1Title: '1. Objeto y Ámbito de Aplicación',
       sec1Text: 'Esta plataforma tiene por objeto proporcionar a Entrenadores Personales y alumnos un entorno digital para prescripción de rutinas, registro de cargas, nutrición, check-ins corporales y mensajería directa. Al usar la app, el usuario acepta estos Términos de Uso.',
@@ -3016,6 +3024,8 @@ export const translations: Record<Language, Translations> = {
       machineAltTag: 'À la Machine',
     },
     privacyTerms: {
+      headerTitle: 'Conditions d\'Utilisation & Confidentialité',
+      headerSub: 'Fit Coach Hub · Protection des Données (RGPD)',
       badgeText: 'Mis à jour en Septembre 2026 · Conforme RGPD & App Store',
       sec1Title: '1. Objet et Portée de l\'Application',
       sec1Text: 'Cette plateforme fournit aux Coachs Sportifs et à leurs élèves un environnement numérique pour la prescription d\'entraînements, le suivi des charges, la nutrition, les bilans corporels et la messagerie directe. En utilisant l\'application, l\'utilisateur accepte ces Conditions d\'Utilisation.',

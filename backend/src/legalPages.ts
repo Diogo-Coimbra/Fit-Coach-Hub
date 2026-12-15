@@ -192,7 +192,7 @@ export const privacyPolicyHtml = `
   <h2>2. Dados Pessoais Recolhidos</h2>
   <p>Para o fornecimento das funcionalidades da Aplicação, recolhemos as seguintes categorias de dados:</p>
   <ul>
-    <li><strong>Dados de Identificação e Registo:</strong> Nome, endereço de email, fotografia de perfil e palavra-passe encriptada (ou identificador único autenticado através do Google OAuth).</li>
+    <li><strong>Dados de Identificação e Registo:</strong> Nome, endereço de email, fotografia de perfil e palavra-passe encriptada (ou identificador único autenticado através do Google OAuth ou Sign in with Apple).</li>
     <li><strong>Dados Fisiológicos e de Treino:</strong> Peso corporal, estimativa de massa gorda, séries, repetições, cargas utilizadas, tempo de descanso, esforço percebido (RPE) e notas de esforço.</li>
     <li><strong>Dados de Saúde e Bem-Estar:</strong> Níveis de energia, qualidade do sono, adesão à dieta e indicação voluntária de dores ou desconfortos articulares registados pelo aluno nos check-ins e fim de treino.</li>
     <li><strong>Fotografias de Evolução Corporal:</strong> Fotos enviadas semanalmente (frente, costas, perfil) com o propósito restrito de avaliação visual e comparativa pelo Personal Trainer atribuído.</li>

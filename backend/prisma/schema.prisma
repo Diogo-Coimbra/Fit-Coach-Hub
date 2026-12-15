@@ -17,6 +17,7 @@ enum Role {
 model User {
   id            String       @id @default(uuid())
   googleId      String?      @unique
+  appleId       String?      @unique
   name          String
   email         String       @unique
   password      String?

@@ -23,6 +23,7 @@ import { extractAndParseJson } from './aiUtils';
 import { notifyUser, notifyCoachesOfClient, sendExpoPushNotification } from './notifications';
 import { sendPasswordResetEmail } from './email';
 import { renderLegalPage, privacyPolicyHtml, termsOfServiceHtml } from './legalPages';
+import { verifyAppleIdentityToken } from './appleAuth';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -306,7 +307,7 @@ app.post('/api/auth/login', async (req, res) => {
 
     if (!user.password) {
       return res.status(400).json({
-        error: 'Esta conta foi registada através da Google. Por favor, clica em "Continuar com Google" ou usa a opção "Esqueci-me da palavra-passe".',
+        error: 'Esta conta foi registada através da Google ou Apple. Por favor, inicia sessão com esse método ou usa a opção "Esqueci-me da palavra-passe".',
       });
     }
 
@@ -486,7 +487,6 @@ app.delete('/api/users/me', authenticateToken, async (req: AuthenticatedRequest,
 
 // Autenticação Google com devolução de JWT { user, token }
 app.post('/api/auth/google', async (req, res) => {
-  console.log("📦 Body Recebido do Frontend:", req.body);
   const { token, role } = req.body;
 
   if (!token) {
@@ -546,21 +546,36 @@ app.post('/api/auth/google', async (req, res) => {
       return res.status(401).json({ error: 'Token inválido ou expirado!' });
     }
 
+    const cleanEmail = payload.email.trim().toLowerCase();
     const selectedRole: Role = role === 'COACH' ? 'COACH' : 'CLIENT';
     const trialEndsAt = selectedRole === 'COACH' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : null;
 
-    const user = await prisma.user.upsert({
-      where: { googleId: payload.sub },
-      update: {},
-      create: {
-        googleId: payload.sub,
-        email: payload.email,
-        name: payload.name || payload.email.split('@')[0],
-        picture: payload.picture,
-        role: selectedRole,
-        trialEndsAt: trialEndsAt,
-      },
-    });
+    let user = await prisma.user.findUnique({ where: { googleId: payload.sub } });
+
+    if (!user) {
+      const existingByEmail = await prisma.user.findUnique({ where: { email: cleanEmail } });
+      if (existingByEmail) {
+        user = await prisma.user.update({
+          where: { id: existingByEmail.id },
+          data: {
+            googleId: payload.sub,
+            picture: existingByEmail.picture || payload.picture,
+          },
+        });
+      } else {
+        user = await prisma.user.create({
+          data: {
+            googleId: payload.sub,
+            email: cleanEmail,
+            name: payload.name || cleanEmail.split('@')[0],
+            picture: payload.picture,
+            role: selectedRole,
+            trialEndsAt,
+            subscriptionStatus: selectedRole === 'COACH' ? 'trialing' : undefined,
+          },
+        });
+      }
+    }
 
     const jwtToken = generateToken(user);
 
@@ -587,8 +602,103 @@ app.post('/api/auth/google', async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Erro na autenticação:", error);
+    console.error("Erro na autenticação Google:", error);
     res.status(401).json({ error: 'Token inválido!' });
+  }
+});
+
+// Autenticação Sign in with Apple com verificação criptográfica JWKS (Obrigatório iOS - Diretriz Apple 4.8)
+app.post('/api/auth/apple', async (req, res) => {
+  const { identityToken, fullName, email: clientEmail, role } = req.body;
+
+  if (!identityToken || typeof identityToken !== 'string') {
+    return res.status(400).json({ error: 'Identity token da Apple não fornecido.' });
+  }
+
+  try {
+    const applePayload = await verifyAppleIdentityToken(identityToken);
+    const appleSub = applePayload.sub;
+    const verifiedEmail =
+      applePayload.email ||
+      (typeof clientEmail === 'string' && clientEmail.includes('@')
+        ? clientEmail.trim().toLowerCase()
+        : undefined);
+
+    const selectedRole: Role = role === 'COACH' ? 'COACH' : 'CLIENT';
+    const trialEndsAt = selectedRole === 'COACH' ? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) : null;
+
+    // Extrair nome apenas se fornecido pela Apple (enviado apenas no 1.º login)
+    let resolvedName = '';
+    if (fullName && typeof fullName === 'object') {
+      const given = typeof fullName.givenName === 'string' ? fullName.givenName.trim() : '';
+      const family = typeof fullName.familyName === 'string' ? fullName.familyName.trim() : '';
+      resolvedName = [given, family].filter(Boolean).join(' ').trim();
+    } else if (typeof fullName === 'string') {
+      resolvedName = fullName.trim();
+    }
+
+    let user = await prisma.user.findUnique({ where: { appleId: appleSub } });
+
+    if (!user && verifiedEmail) {
+      const existingByEmail = await prisma.user.findUnique({ where: { email: verifiedEmail } });
+      if (existingByEmail) {
+        user = await prisma.user.update({
+          where: { id: existingByEmail.id },
+          data: {
+            appleId: appleSub,
+            ...(resolvedName && existingByEmail.name === 'Utilizador Apple' ? { name: resolvedName } : {}),
+          },
+        });
+      }
+    }
+
+    if (!user) {
+      const fallbackEmail = verifiedEmail || `apple_${appleSub.slice(0, 12)}@privaterelay.appleid.local`;
+      const finalName =
+        resolvedName ||
+        (verifiedEmail && !verifiedEmail.endsWith('@privaterelay.appleid.com')
+          ? verifiedEmail.split('@')[0]
+          : 'Utilizador Apple');
+
+      user = await prisma.user.create({
+        data: {
+          appleId: appleSub,
+          email: fallbackEmail,
+          name: finalName,
+          role: selectedRole,
+          trialEndsAt,
+          subscriptionStatus: selectedRole === 'COACH' ? 'trialing' : undefined,
+          weeklyGoal: 3,
+        },
+      });
+    }
+
+    const jwtToken = generateToken(user);
+
+    let coach = null;
+    if (user.role === 'CLIENT') {
+      const relation = await prisma.coachClient.findFirst({
+        where: { clientId: user.id },
+        include: {
+          coach: {
+            select: { id: true, name: true, email: true, picture: true, coachBrandName: true },
+          },
+        },
+      });
+      coach = relation?.coach || null;
+    }
+
+    console.log(`✅ Utilizador autenticado via Apple: ${user.name} (${user.role})`);
+    res.status(200).json({
+      message: 'Sucesso!',
+      user,
+      token: jwtToken,
+      coach,
+      trial: getTrialInfo(user),
+    });
+  } catch (error: any) {
+    console.error('❌ Erro na autenticação Apple:', error?.message || error);
+    res.status(401).json({ error: 'Falha na verificação do token da Apple.' });
   }
 });
 

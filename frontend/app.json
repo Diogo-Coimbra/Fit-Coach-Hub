@@ -14,6 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
+      "usesAppleSignIn": true,
       "bundleIdentifier": "com.diogocoimbra.fitcoachhub",
       "infoPlist": {
         "NSCameraUsageDescription": "A aplicação necessita de acesso à câmara para fotografar pratos para cálculo de calorias por IA e fotos de evolução corporal.",
@@ -47,6 +48,7 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      "expo-apple-authentication",
       "expo-web-browser",
       "expo-secure-store",
       "expo-sharing",

@@ -14,6 +14,7 @@ import {
   Image,
 } from 'react-native';
 import * as Google from 'expo-auth-session/providers/google';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -53,6 +54,17 @@ export default function LoginScreen() {
 
   // Modal de Termos & Privacidade
   const [isTermsModalVisible, setIsTermsModalVisible] = useState(false);
+
+  // Disponibilidade de Sign in with Apple (iOS 13+)
+  const [isAppleAuthAvailable, setIsAppleAuthAvailable] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      AppleAuthentication.isAvailableAsync()
+        .then(setIsAppleAuthAvailable)
+        .catch(() => setIsAppleAuthAvailable(false));
+    }
+  }, []);
 
   const [request, response, promptAsync] = Google.useAuthRequest({
     webClientId: '715283938816-l95uo27dqv3ke2cfqv3t93bef73tcf6s.apps.googleusercontent.com',
@@ -210,6 +222,42 @@ export default function LoginScreen() {
       showAlert(t('common.error'), err.message || 'Código inválido ou expirado.');
     } finally {
       setIsSubmittingForgot(false);
+    }
+  };
+
+  // Login / Registo com Sign in with Apple (iOS)
+  const handleAppleLogin = async () => {
+    try {
+      setIsSubmitting(true);
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+      });
+
+      if (!credential.identityToken) {
+        throw new Error('A Apple não devolveu um token de autenticação válido.');
+      }
+
+      const data = await api.post('/api/auth/apple', {
+        identityToken: credential.identityToken,
+        fullName: credential.fullName,
+        email: credential.email,
+        role: roleToRegister,
+      });
+
+      if (data.user && data.token) {
+        await login(data.user, data.token, data.coach, data.trial);
+      }
+    } catch (err: any) {
+      if (err?.code === 'ERR_REQUEST_CANCELED') {
+        return;
+      }
+      console.error('Apple login failed:', err);
+      showAlert(t('common.error'), err?.message || 'Falha na autenticação com a Apple.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -461,6 +509,25 @@ export default function LoginScreen() {
             <Text style={[styles.dividerText, { color: colors.muted }]}>{t('auth.orContinueWith')}</Text>
             <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
           </View>
+
+          {/* Botão Oficial Apple (Obrigatório em iOS quando existe login social) */}
+          {Platform.OS === 'ios' && isAppleAuthAvailable ? (
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={
+                authMode === 'register'
+                  ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
+                  : AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
+              }
+              buttonStyle={
+                mode === 'dark'
+                  ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                  : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+              }
+              cornerRadius={radius.md}
+              style={styles.appleBtn}
+              onPress={handleAppleLogin}
+            />
+          ) : null}
 
           {/* Botão Oficial Google */}
           <Button
@@ -762,6 +829,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     textTransform: 'uppercase',
+  },
+  appleBtn: {
+    width: '100%',
+    height: 48,
+    marginBottom: 10,
   },
   termsContainer: {
     marginTop: 18,

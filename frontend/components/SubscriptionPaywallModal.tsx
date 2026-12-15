@@ -17,6 +17,7 @@ import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
 import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
+import { showAlert, showConfirm } from './ui';
 
 interface SubscriptionPaywallModalProps {
   visible: boolean;
@@ -51,14 +52,14 @@ export default function SubscriptionPaywallModal({
         (meRes?.trial && !meRes.trial.isExpired);
 
       if (isNowActive) {
-        Alert.alert(t('common.success'), t('subscription.statusRefreshedActive'));
+        showAlert(t('common.success'), t('subscription.statusRefreshedActive'));
         if (onDismiss) onDismiss();
       } else {
-        Alert.alert(t('common.attention'), t('subscription.statusRefreshedInactive'));
+        showAlert(t('common.attention'), t('subscription.statusRefreshedInactive'));
       }
     } catch (error: any) {
       console.error('Erro ao atualizar estado da subscrição:', error);
-      Alert.alert(t('common.error'), error.message || t('common.error'));
+      showAlert(t('common.error'), error.message || t('common.error'));
     } finally {
       setIsRefreshing(false);
     }
@@ -73,16 +74,14 @@ export default function SubscriptionPaywallModal({
 
       if (res.simulated) {
         if (__DEV__) {
-          Alert.alert(
+          showConfirm(
             t('profile.devModeTitle'),
             t('subscription.noStripeKeyPrompt'),
-            [
-              { text: t('common.cancel'), style: 'cancel' },
-              { text: t('subscription.activateDemo'), onPress: handleSimulatePayment },
-            ]
+            handleSimulatePayment,
+            { confirmText: t('subscription.activateDemo'), cancelText: t('common.cancel') }
           );
         } else {
-          Alert.alert(t('common.error'), res.message || t('common.error'));
+          showAlert(t('common.error'), res.message || t('common.error'));
         }
         return;
       }
@@ -96,7 +95,7 @@ export default function SubscriptionPaywallModal({
       }
     } catch (error: any) {
       console.error('Erro no checkout Stripe:', error);
-      Alert.alert(t('common.error'), error.message || t('common.error'));
+      showAlert(t('common.error'), error.message || t('common.error'));
     } finally {
       setIsLoading(false);
     }
@@ -112,7 +111,7 @@ export default function SubscriptionPaywallModal({
         await WebBrowser.openBrowserAsync(res.portalUrl);
       }
     } catch (error: any) {
-      Alert.alert(t('profile.stripePortal'), error.message || t('common.error'));
+      showAlert(t('profile.stripePortal'), error.message || t('common.error'));
     } finally {
       setIsLoading(false);
     }
@@ -125,10 +124,10 @@ export default function SubscriptionPaywallModal({
       const res = await api.post('/api/subscription/dev-simulate-payment');
       if (res.user) setUser(res.user);
       if (res.trial) setTrial(res.trial);
-      Alert.alert(t('common.success'), t('profile.devSubscriptionActivated'));
+      showAlert(t('common.success'), t('profile.devSubscriptionActivated'));
       if (onDismiss) onDismiss();
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     } finally {
       setIsSimulating(false);
     }

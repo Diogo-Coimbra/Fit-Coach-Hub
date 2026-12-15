@@ -16,7 +16,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../store/useAuthStore';
 import { useFocusEffect } from '@react-navigation/native';
-import { BackButton, Button, Card, Screen, showAlert, Title } from '../components/ui';
+import { BackButton, Button, Card, Screen, showAlert, showConfirm, Title } from '../components/ui';
 import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
 import SubscriptionPaywallModal from '../components/SubscriptionPaywallModal';
@@ -190,7 +190,7 @@ export default function ProfileScreen({ navigation }: any) {
 
   const handleLinkCoach = async () => {
     if (!inviteCodeInput.trim()) {
-      Alert.alert(t('common.attention'), t('profile.enterInviteCodePrompt'));
+      showAlert(t('common.attention'), t('profile.enterInviteCodePrompt'));
       return;
     }
 
@@ -200,11 +200,11 @@ export default function ProfileScreen({ navigation }: any) {
       if (res.coach) {
         await setCoach(res.coach);
       }
-      Alert.alert(t('common.success'), res.message || t('profile.linkedCoachSuccess'));
+      showAlert(t('common.success'), res.message || t('profile.linkedCoachSuccess'));
       setInviteCodeInput('');
       fetchProfileData();
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     } finally {
       setIsLinkingCoach(false);
     }
@@ -214,31 +214,26 @@ export default function ProfileScreen({ navigation }: any) {
     const nextRole = isCoach ? 'CLIENT' : 'COACH';
     const roleLabel = nextRole === 'COACH' ? t('auth.coach') : t('auth.client');
 
-    Alert.alert(
+    showConfirm(
       t('profile.switchRoleTitle'),
       t('profile.switchRoleConfirm', { role: roleLabel }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.confirm'),
-          onPress: async () => {
-            try {
-              setIsSwitchingRole(true);
-              const res = await api.post('/api/auth/switch-role', { targetRole: nextRole });
-              if (res.user) {
-                setUser(res.user);
-                if (res.trial) setTrial(res.trial);
-                Alert.alert(t('common.success'), t('profile.switchRoleSuccess', { role: roleLabel }));
-                navigation.navigate('Dashboard');
-              }
-            } catch (err: any) {
-              Alert.alert(t('common.error'), err.message || t('common.error'));
-            } finally {
-              setIsSwitchingRole(false);
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          setIsSwitchingRole(true);
+          const res = await api.post('/api/auth/switch-role', { targetRole: nextRole });
+          if (res.user) {
+            setUser(res.user);
+            if (res.trial) setTrial(res.trial);
+            showAlert(t('common.success'), t('profile.switchRoleSuccess', { role: roleLabel }));
+            navigation.navigate('Dashboard');
+          }
+        } catch (err: any) {
+          showAlert(t('common.error'), err.message || t('common.error'));
+        } finally {
+          setIsSwitchingRole(false);
+        }
+      },
+      { confirmText: t('common.confirm'), cancelText: t('common.cancel') }
     );
   };
 
@@ -247,9 +242,9 @@ export default function ProfileScreen({ navigation }: any) {
       const res = await api.post('/api/subscription/dev-simulate-payment');
       if (res.user) setUser(res.user);
       if (res.trial) setTrial(res.trial);
-      Alert.alert(t('common.success'), t('profile.devSubscriptionActivated'));
+      showAlert(t('common.success'), t('profile.devSubscriptionActivated'));
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     }
   };
 
@@ -258,9 +253,9 @@ export default function ProfileScreen({ navigation }: any) {
       const res = await api.post('/api/subscription/dev-simulate-expiry');
       if (res.user) setUser(res.user);
       if (res.trial) setTrial(res.trial);
-      Alert.alert(t('profile.devModeTitle'), t('profile.devTrialExpired'));
+      showAlert(t('profile.devModeTitle'), t('profile.devTrialExpired'));
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     }
   };
 
@@ -272,7 +267,7 @@ export default function ProfileScreen({ navigation }: any) {
         await WebBrowser.openBrowserAsync(res.portalUrl);
       }
     } catch (err: any) {
-      Alert.alert(t('profile.stripePortal'), err.message || t('common.error'));
+      showAlert(t('profile.stripePortal'), err.message || t('common.error'));
     }
   };
 
@@ -282,38 +277,32 @@ export default function ProfileScreen({ navigation }: any) {
       const meData = await api.get('/api/auth/me');
       if (meData?.user) await setUser(meData.user);
       if (meData?.trial !== undefined) setTrial(meData.trial);
-      Alert.alert(t('common.success'), t('subscription.statusRefreshedUpdated'));
+      showAlert(t('common.success'), t('subscription.statusRefreshedUpdated'));
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     } finally {
       setIsRefreshingStatus(false);
     }
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
+    showConfirm(
       t('profile.deleteAccountTitle'),
       t('profile.deleteAccountMsg'),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setIsDeletingAccount(true);
-              await api.delete('/api/users/me');
-              showAlert(t('common.success'), t('profile.deleteAccountTitle'));
-              logout();
-            } catch (err: any) {
-              console.error('Erro ao eliminar conta:', err);
-              showAlert(t('common.error'), err.message || t('common.error'));
-            } finally {
-              setIsDeletingAccount(false);
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          setIsDeletingAccount(true);
+          await api.delete('/api/users/me');
+          showAlert(t('common.success'), t('profile.deleteAccountTitle'));
+          await logout();
+        } catch (err: any) {
+          console.error('Erro ao eliminar conta:', err);
+          showAlert(t('common.error'), err.message || t('common.error'));
+        } finally {
+          setIsDeletingAccount(false);
+        }
+      },
+      { confirmText: t('common.delete'), cancelText: t('common.cancel'), destructive: true }
     );
   };
 

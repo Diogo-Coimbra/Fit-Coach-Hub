@@ -24,9 +24,34 @@ import DesktopSidebar from './DesktopSidebar';
 
 export function showAlert(title: string, message?: string) {
   if (Platform.OS === 'web') {
-    window.alert(message ? `${title}\n${message}` : title);
+    window.alert(message ? `${title}\n\n${message}` : title);
   } else {
     Alert.alert(title, message);
+  }
+}
+
+export function showConfirm(
+  title: string,
+  message: string,
+  onConfirm: () => void | Promise<void>,
+  options?: { confirmText?: string; cancelText?: string; destructive?: boolean }
+) {
+  if (Platform.OS === 'web') {
+    const confirmed = window.confirm(`${title}\n\n${message}`);
+    if (confirmed) {
+      onConfirm();
+    }
+  } else {
+    Alert.alert(title, message, [
+      { text: options?.cancelText || 'Cancelar', style: 'cancel' },
+      {
+        text: options?.confirmText || 'Confirmar',
+        style: options?.destructive ? 'destructive' : 'default',
+        onPress: () => {
+          onConfirm();
+        },
+      },
+    ]);
   }
 }
 

@@ -402,12 +402,12 @@ export default function LoginScreen() {
           <View style={styles.formContainer}>
             {authMode === 'register' && (
               <View style={styles.inputGroup}>
-                <Text style={[styles.inputLabel, { color: colors.text }]}>{t('auth.fullName')}</Text>
+                <Text style={[styles.inputLabel, { color: colors.text }]}>{t('auth.nameLabel')}</Text>
                 <View style={[styles.inputBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                   <Ionicons name="person-outline" size={18} color={colors.muted} />
                   <TextInput
                     style={[styles.textInput, { color: colors.text }]}
-                    placeholder={t('auth.fullNamePlaceholder')}
+                    placeholder={t('auth.namePlaceholder')}
                     placeholderTextColor={colors.muted}
                     value={name}
                     onChangeText={setName}
@@ -418,7 +418,7 @@ export default function LoginScreen() {
             )}
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: colors.text }]}>{t('auth.email')}</Text>
+              <Text style={[styles.inputLabel, { color: colors.text }]}>{t('auth.emailLabel')}</Text>
               <View style={[styles.inputBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Ionicons name="mail-outline" size={18} color={colors.muted} />
                 <TextInput
@@ -435,7 +435,7 @@ export default function LoginScreen() {
 
             <View style={styles.inputGroup}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={[styles.inputLabel, { color: colors.text }]}>{t('auth.password')}</Text>
+                <Text style={[styles.inputLabel, { color: colors.text }]}>{t('auth.passwordLabel')}</Text>
                 {authMode === 'login' && (
                   <TouchableOpacity
                     onPress={() => {

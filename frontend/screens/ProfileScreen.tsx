@@ -479,39 +479,8 @@ export default function ProfileScreen({ navigation }: any) {
           </View>
         </Card>
 
-        {/* Informação do Plano PT SaaS (Trial / Stripe) */}
-        {isCoach ? (
-          <Card style={styles.block}>
-            <View style={styles.saasHeader}>
-              <Ionicons name="sparkles" size={18} color={colors.accent} />
-              <Text style={styles.blockTitle}>{t('profile.subCoachTitle')}</Text>
-            </View>
-            <Text style={styles.blockSub}>
-              {t('profile.subCoachSub')}
-            </Text>
-            <View style={styles.saasDetails}>
-              <View style={styles.saasRow}>
-                <Text style={styles.saasLabel}>{t('common.status')}:</Text>
-                <Text style={styles.saasValue}>
-                  {user?.subscriptionStatus === 'active'
-                    ? t('subscription.statusActive')
-                    : trial?.isExpired
-                    ? t('subscription.statusExpired')
-                    : t('subscription.statusTrial')}
-                </Text>
-              </View>
-              {user?.subscriptionStatus !== 'active' && trial?.daysLeft !== undefined && (
-                <View style={styles.saasRow}>
-                  <Text style={styles.saasLabel}>{t('subscription.daysLeftTrial')}:</Text>
-                  <Text style={[styles.saasValue, { color: colors.accent, fontWeight: '700' }]}>
-                    {trial.daysLeft}
-                  </Text>
-                </View>
-              )}
-            </View>
-          </Card>
-        ) : (
-          /* Associação ao Personal Trainer (Para Clientes) */
+        {/* Associação ao Personal Trainer (Para Clientes) */}
+        {!isCoach ? (
           <Card style={styles.block}>
             <Text style={styles.blockTitle}>{t('profile.yourCoach')}</Text>
             {coach ? (
@@ -551,7 +520,7 @@ export default function ProfileScreen({ navigation }: any) {
               </View>
             )}
           </Card>
-        )}
+        ) : null}
 
         {/* Objetivo Semanal */}
         <Card style={styles.block}>

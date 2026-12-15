@@ -24,6 +24,8 @@ export interface Translations {
     appTitle: string;
     appSubtitle: string;
     loginAs: string;
+    registerAsLabel: string;
+    coachTrialNotice: string;
     coach: string;
     client: string;
     continueGoogle: string;
@@ -648,6 +650,8 @@ export const translations: Record<Language, Translations> = {
       appTitle: 'Fit Coach Hub',
       appSubtitle: 'Plataforma para Personal Trainers gerirem clientes, treinos e evolução.',
       loginAs: 'Pretendes entrar como:',
+      registerAsLabel: 'Tipo de conta:',
+      coachTrialNotice: 'Inclui período experimental gratuito de 14 dias.',
       coach: 'Personal Trainer',
       client: 'Aluno / Cliente',
       continueGoogle: 'Continuar com Google',
@@ -1271,6 +1275,8 @@ export const translations: Record<Language, Translations> = {
       appTitle: 'Fit Coach Hub',
       appSubtitle: 'Platform for Personal Trainers to manage clients, workouts, and progress.',
       loginAs: 'Sign in as:',
+      registerAsLabel: 'Account type:',
+      coachTrialNotice: 'Includes a 14-day free trial.',
       coach: 'Personal Trainer',
       client: 'Trainee / Client',
       continueGoogle: 'Continue with Google',
@@ -1894,6 +1900,8 @@ export const translations: Record<Language, Translations> = {
       appTitle: 'Fit Coach Hub',
       appSubtitle: 'Plataforma para Entrenadores Personales para gestionar clientes, entrenamientos y evolución.',
       loginAs: 'Iniciar sesión como:',
+      registerAsLabel: 'Tipo de cuenta:',
+      coachTrialNotice: 'Incluye un período de prueba gratuito de 14 días.',
       coach: 'Entrenador Personal',
       client: 'Alumno / Cliente',
       continueGoogle: 'Continuar con Google',
@@ -2517,6 +2525,8 @@ export const translations: Record<Language, Translations> = {
       appTitle: 'Fit Coach Hub',
       appSubtitle: 'Plateforme pour Coachs Sportifs pour gérer clients, entraînements et progression.',
       loginAs: 'Se connecter en tant que :',
+      registerAsLabel: 'Type de compte :',
+      coachTrialNotice: 'Inclut un essai gratuit de 14 jours.',
       coach: 'Coach Sportif',
       client: 'Élève / Client',
       continueGoogle: 'Continuer avec Google',

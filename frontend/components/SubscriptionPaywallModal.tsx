@@ -219,11 +219,11 @@ export default function SubscriptionPaywallModal({
                   activeOpacity={0.8}
                 >
                   {isLoading ? (
-                    <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} size="small" />
+                    <ActivityIndicator color={'#FFFFFF'} size="small" />
                   ) : (
                     <>
-                      <Ionicons name="card-outline" size={18} color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
-                      <Text style={[styles.primaryBtnText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                      <Ionicons name="card-outline" size={18} color={'#FFFFFF'} />
+                      <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
                         {t('subscription.activateStripe')}
                       </Text>
                     </>
@@ -255,15 +255,15 @@ export default function SubscriptionPaywallModal({
                 >
                   {isRefreshing ? (
                     <>
-                      <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} size="small" />
-                      <Text style={[styles.primaryBtnText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                      <ActivityIndicator color={'#FFFFFF'} size="small" />
+                      <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
                         {t('subscription.refreshingStatus')}
                       </Text>
                     </>
                   ) : (
                     <>
-                      <Ionicons name="refresh-outline" size={18} color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
-                      <Text style={[styles.primaryBtnText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                      <Ionicons name="refresh-outline" size={18} color={'#FFFFFF'} />
+                      <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
                         {t('subscription.refreshStatus')}
                       </Text>
                     </>

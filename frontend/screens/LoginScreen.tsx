@@ -414,7 +414,7 @@ export default function LoginScreen() {
                 style={[
                   styles.modeTabText,
                   { color: colors.text },
-                  authMode === 'login' && { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF', fontWeight: '700' },
+                  authMode === 'login' && { color: '#FFFFFF', fontWeight: '700' },
                 ]}
               >
                 {t('auth.loginTab')}
@@ -432,7 +432,7 @@ export default function LoginScreen() {
                 style={[
                   styles.modeTabText,
                   { color: colors.text },
-                  authMode === 'register' && { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF', fontWeight: '700' },
+                  authMode === 'register' && { color: '#FFFFFF', fontWeight: '700' },
                 ]}
               >
                 {t('auth.registerTab')}
@@ -455,13 +455,13 @@ export default function LoginScreen() {
                   <Ionicons
                     name="fitness-outline"
                     size={18}
-                    color={roleToRegister === 'COACH' ? (mode === 'dark' ? '#0B0D10' : '#FFFFFF') : colors.text}
+                    color={roleToRegister === 'COACH' ? ('#FFFFFF') : colors.text}
                   />
                   <Text
                     style={[
                       styles.roleTabText,
                       { color: colors.text },
-                      roleToRegister === 'COACH' && { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF', fontWeight: '700' },
+                      roleToRegister === 'COACH' && { color: '#FFFFFF', fontWeight: '700' },
                     ]}
                   >
                     {t('auth.coach')}
@@ -478,13 +478,13 @@ export default function LoginScreen() {
                   <Ionicons
                     name="person-outline"
                     size={18}
-                    color={roleToRegister === 'CLIENT' ? (mode === 'dark' ? '#0B0D10' : '#FFFFFF') : colors.text}
+                    color={roleToRegister === 'CLIENT' ? ('#FFFFFF') : colors.text}
                   />
                   <Text
                     style={[
                       styles.roleTabText,
                       { color: colors.text },
-                      roleToRegister === 'CLIENT' && { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF', fontWeight: '700' },
+                      roleToRegister === 'CLIENT' && { color: '#FFFFFF', fontWeight: '700' },
                     ]}
                   >
                     {t('auth.client')}
@@ -595,9 +595,9 @@ export default function LoginScreen() {
               disabled={isSubmitting}
             >
               {isSubmitting ? (
-                <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
+                <ActivityIndicator color={'#FFFFFF'} />
               ) : (
-                <Text style={[styles.mainSubmitText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                <Text style={[styles.mainSubmitText, { color: '#FFFFFF' }]}>
                   {authMode === 'login' ? t('auth.loginBtn') : t('auth.registerBtn')}
                 </Text>
               )}
@@ -725,9 +725,9 @@ export default function LoginScreen() {
                   disabled={isSubmittingForgot}
                 >
                   {isSubmittingForgot ? (
-                    <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
+                    <ActivityIndicator color={'#FFFFFF'} />
                   ) : (
-                    <Text style={[styles.mainSubmitText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                    <Text style={[styles.mainSubmitText, { color: '#FFFFFF' }]}>
                       {t('auth.sendCode')}
                     </Text>
                   )}
@@ -769,9 +769,9 @@ export default function LoginScreen() {
                   disabled={isSubmittingForgot}
                 >
                   {isSubmittingForgot ? (
-                    <ActivityIndicator color={mode === 'dark' ? '#0B0D10' : '#FFFFFF'} />
+                    <ActivityIndicator color={'#FFFFFF'} />
                   ) : (
-                    <Text style={[styles.mainSubmitText, { color: mode === 'dark' ? '#0B0D10' : '#FFFFFF' }]}>
+                    <Text style={[styles.mainSubmitText, { color: '#FFFFFF' }]}>
                       {t('auth.saveNewPassword')}
                     </Text>
                   )}

@@ -12,27 +12,27 @@ export type ColorScheme = {
 };
 
 export const darkColors: ColorScheme = {
-  bg: '#0B0D10',
-  surface: '#15181D',
-  surface2: '#1C2027',
-  border: '#2A3038',
-  text: '#F4F6F8',
-  muted: '#8B939E',
-  accent: '#3DDC97',
-  accentDim: 'rgba(61, 220, 151, 0.14)',
-  danger: '#E85D5D',
-  dangerDim: 'rgba(232, 93, 93, 0.12)',
+  bg: '#090D16',
+  surface: '#111827',
+  surface2: '#1A2234',
+  border: '#243047',
+  text: '#F8FAFC',
+  muted: '#94A3B8',
+  accent: '#3B82F6',
+  accentDim: 'rgba(59, 130, 246, 0.15)',
+  danger: '#EF4444',
+  dangerDim: 'rgba(239, 68, 68, 0.12)',
 };
 
 export const lightColors: ColorScheme = {
-  bg: '#F8F9FA',
+  bg: '#F8FAFC',
   surface: '#FFFFFF',
-  surface2: '#F1F3F5',
+  surface2: '#F1F5F9',
   border: '#E2E8F0',
   text: '#0F172A',
   muted: '#64748B',
-  accent: '#10B981',
-  accentDim: 'rgba(16, 185, 129, 0.12)',
+  accent: '#2563EB',
+  accentDim: 'rgba(37, 99, 235, 0.10)',
   danger: '#EF4444',
   dangerDim: 'rgba(239, 68, 68, 0.12)',
 };

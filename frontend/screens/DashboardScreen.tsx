@@ -244,7 +244,7 @@ export default function DashboardScreen({ navigation }: any) {
                 width: 36,
                 height: 36,
                 borderRadius: 18,
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                backgroundColor: colors.accentDim,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -291,8 +291,8 @@ export default function DashboardScreen({ navigation }: any) {
                     style={[styles.action, styles.actionPrimary, { flex: 0, flexDirection: 'row', paddingHorizontal: 18, paddingVertical: 11 }]}
                     onPress={() => setShowInviteModal(true)}
                   >
-                    <Ionicons name="person-add" size={16} color={colors.bg} />
-                    <Text style={styles.actionPrimaryText}>{t('dashboard.inviteStudent')}</Text>
+                    <Ionicons name="person-add" size={16} color="#FFFFFF" />
+                    <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>{t('dashboard.inviteStudent')}</Text>
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
@@ -413,8 +413,8 @@ export default function DashboardScreen({ navigation }: any) {
                     style={[styles.action, styles.actionPrimary]}
                     onPress={() => setShowInviteModal(true)}
                   >
-                    <Ionicons name="person-add" size={18} color={colors.bg} />
-                    <Text style={styles.actionPrimaryText}>{t('dashboard.inviteStudent')}</Text>
+                    <Ionicons name="person-add" size={18} color="#FFFFFF" />
+                    <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>{t('dashboard.inviteStudent')}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -627,7 +627,7 @@ export default function DashboardScreen({ navigation }: any) {
               <Card style={[styles.checkInCard, { borderColor: colors.accent }]}>
                 <View style={styles.checkInRow}>
                   <View style={[styles.checkInIconBadge, { backgroundColor: colors.accent }]}>
-                    <Ionicons name="clipboard-outline" size={20} color={colors.bg} />
+                    <Ionicons name="clipboard-outline" size={20} color="#FFFFFF" />
                   </View>
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.checkInTitle}>📋 {t('checkin.title')}</Text>

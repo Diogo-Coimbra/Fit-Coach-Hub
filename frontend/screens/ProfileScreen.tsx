@@ -326,7 +326,7 @@ export default function ProfileScreen({ navigation }: any) {
   const initial = (displayName || 'U').charAt(0).toUpperCase();
 
   return (
-    <Screen>
+    <Screen maxWidth={960}>
       <ScrollView contentContainerStyle={styles.content}>
         <BackButton onPress={() => navigation.goBack()} />
         <Title>{t('profile.title')}</Title>

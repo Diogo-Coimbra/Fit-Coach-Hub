@@ -25,6 +25,7 @@ import { Button, Screen, showAlert } from '../components/ui';
 import { space, radius } from '../theme';
 import { api } from '../services/api';
 import PrivacyTermsModal from '../components/PrivacyTermsModal';
+import { useResponsive } from '../hooks/useResponsive';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -32,6 +33,7 @@ export default function LoginScreen() {
   const login = useAuthStore((state) => state.login);
   const { colors, mode } = useTheme();
   const { t } = useLanguage();
+  const { isDesktop } = useResponsive();
 
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -276,29 +278,128 @@ export default function LoginScreen() {
   };
 
   return (
-    <Screen style={[styles.screen, { backgroundColor: colors.bg }]}>
+    <Screen noSidebar fullWidth style={[!isDesktop && styles.screen, { backgroundColor: colors.bg }]}>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Logótipo e Cabeçalho */}
-          <View style={styles.mark}>
-            <Image
-              source={require('../assets/icon.png')}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={[styles.title, { color: colors.text }]}>{t('auth.appTitle')}</Text>
-            <Text style={[styles.subtitle, { color: colors.muted }]}>
-              {t('auth.appSubtitle')}
-            </Text>
-          </View>
+        <View style={isDesktop ? styles.desktopSplitRoot : { flex: 1 }}>
+          {/* Painel Esquerdo Hero (Apenas Desktop Web) */}
+          {isDesktop ? (
+            <View
+              style={[
+                styles.desktopHeroPanel,
+                { backgroundColor: colors.surface, borderRightColor: colors.border },
+              ]}
+            >
+              <View style={styles.desktopHeroInner}>
+                <View style={styles.desktopBrandRow}>
+                  <Image
+                    source={require('../assets/icon.png')}
+                    style={styles.desktopHeroLogo}
+                    resizeMode="contain"
+                  />
+                  <Text style={[styles.desktopBrandTitle, { color: colors.text }]}>
+                    {t('auth.appTitle')}
+                  </Text>
+                </View>
+
+                <Text style={[styles.desktopHeroHeadline, { color: colors.text }]}>
+                  Gere todos os teus alunos num só lugar.
+                </Text>
+                <Text style={[styles.desktopHeroSub, { color: colors.muted }]}>
+                  {t('auth.appSubtitle')}
+                </Text>
+
+                <View style={styles.desktopFeatureList}>
+                  <View style={styles.desktopFeatureRow}>
+                    <View style={[styles.desktopFeatureIcon, { backgroundColor: colors.accentDim }]}>
+                      <Ionicons name="barbell-outline" size={18} color={colors.accent} />
+                    </View>
+                    <Text style={[styles.desktopFeatureText, { color: colors.text }]}>
+                      Planos de treino, biblioteca de modelos e Gym Mode ao vivo
+                    </Text>
+                  </View>
+
+                  <View style={styles.desktopFeatureRow}>
+                    <View style={[styles.desktopFeatureIcon, { backgroundColor: colors.accentDim }]}>
+                      <Ionicons name="sparkles-outline" size={18} color={colors.accent} />
+                    </View>
+                    <Text style={[styles.desktopFeatureText, { color: colors.text }]}>
+                      Gerador de treinos e registo nutricional por foto com IA
+                    </Text>
+                  </View>
+
+                  <View style={styles.desktopFeatureRow}>
+                    <View style={[styles.desktopFeatureIcon, { backgroundColor: colors.accentDim }]}>
+                      <Ionicons name="chatbubbles-outline" size={18} color={colors.accent} />
+                    </View>
+                    <Text style={[styles.desktopFeatureText, { color: colors.text }]}>
+                      Check-ins semanais, chat 1-para-1 e relatórios PDF com a tua marca
+                    </Text>
+                  </View>
+                </View>
+
+                <View
+                  style={[
+                    styles.desktopTrialPill,
+                    { backgroundColor: colors.accentDim, borderColor: colors.accent + '40' },
+                  ]}
+                >
+                  <Ionicons name="shield-checkmark" size={16} color={colors.accent} />
+                  <Text style={[styles.desktopTrialPillText, { color: colors.accent }]}>
+                    14 dias gratuitos para Personal Trainers · Contas de alunos sempre grátis
+                  </Text>
+                </View>
+              </View>
+            </View>
+          ) : null}
+
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={[
+              styles.scrollContent,
+              isDesktop && styles.desktopFormScroll,
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View
+              style={
+                isDesktop
+                  ? [
+                      styles.desktopFormCard,
+                      { backgroundColor: colors.surface, borderColor: colors.border },
+                    ]
+                  : undefined
+              }
+            >
+              {/* Logótipo e Cabeçalho */}
+              {!isDesktop ? (
+                <View style={styles.mark}>
+                  <Image
+                    source={require('../assets/icon.png')}
+                    style={styles.logoImage}
+                    resizeMode="contain"
+                  />
+                  <Text style={[styles.title, { color: colors.text }]}>{t('auth.appTitle')}</Text>
+                  <Text style={[styles.subtitle, { color: colors.muted }]}>
+                    {t('auth.appSubtitle')}
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ marginBottom: 20 }}>
+                  <Text style={[styles.desktopCardTitle, { color: colors.text }]}>
+                    {authMode === 'login' ? t('auth.loginTab') : t('auth.registerTab')}
+                  </Text>
+                  <Text style={[styles.desktopCardSub, { color: colors.muted }]}>
+                    {authMode === 'login'
+                      ? 'Acede ao teu painel Fit Coach Hub.'
+                      : 'Cria a tua conta em menos de 1 minuto.'}
+                  </Text>
+                </View>
+              )}
 
           {/* Segmentador: Iniciar Sessão vs Criar Conta */}
           <View style={[styles.modeTabs, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -576,7 +677,9 @@ export default function LoginScreen() {
               </View>
             </View>
           ) : null}
-        </ScrollView>
+            </View>
+          </ScrollView>
+        </View>
       </KeyboardAvoidingView>
 
       {/* Modal de Recuperação de Palavra-Passe */}
@@ -703,6 +806,108 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingVertical: 36,
+  },
+  desktopSplitRoot: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  desktopHeroPanel: {
+    flex: 1.05,
+    borderRightWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 48,
+  },
+  desktopHeroInner: {
+    maxWidth: 480,
+    width: '100%',
+  },
+  desktopBrandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginBottom: 28,
+  },
+  desktopHeroLogo: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+  },
+  desktopBrandTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+  desktopHeroHeadline: {
+    fontSize: 34,
+    fontWeight: '800',
+    letterSpacing: -1,
+    lineHeight: 42,
+    marginBottom: 14,
+  },
+  desktopHeroSub: {
+    fontSize: 15,
+    lineHeight: 23,
+    marginBottom: 32,
+  },
+  desktopFeatureList: {
+    gap: 16,
+    marginBottom: 32,
+  },
+  desktopFeatureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  desktopFeatureIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  desktopFeatureText: {
+    fontSize: 14,
+    fontWeight: '600',
+    flex: 1,
+    lineHeight: 20,
+  },
+  desktopTrialPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+  desktopTrialPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    flex: 1,
+  },
+  desktopFormScroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+    paddingVertical: 40,
+  },
+  desktopFormCard: {
+    width: '100%',
+    maxWidth: 440,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    padding: 28,
+  },
+  desktopCardTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+  desktopCardSub: {
+    fontSize: 13,
+    marginTop: 4,
   },
   mark: {
     marginBottom: 24,
@@ -886,6 +1091,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: space.lg,
     borderWidth: 1,
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
   },
   modalHeader: {
     flexDirection: 'row',

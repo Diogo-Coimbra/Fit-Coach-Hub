@@ -18,6 +18,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { radius, space } from '../theme';
 import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
+import { useAuthStore } from '../store/useAuthStore';
+import { useResponsive } from '../hooks/useResponsive';
+import DesktopSidebar from './DesktopSidebar';
 
 export function showAlert(title: string, message?: string) {
   if (Platform.OS === 'web') {
@@ -30,11 +33,64 @@ export function showAlert(title: string, message?: string) {
 export function Screen({
   children,
   style,
+  noSidebar = false,
+  maxWidth = 1140,
+  fullWidth = false,
 }: {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  noSidebar?: boolean;
+  maxWidth?: number;
+  fullWidth?: boolean;
 }) {
   const { colors } = useTheme();
+  const user = useAuthStore((s) => s.user);
+  const { isDesktop, isTablet } = useResponsive();
+
+  // Em Desktop Web com utilizador autenticado, apresenta layout SaaS com Sidebar fixa à esquerda
+  if (isDesktop && user && !noSidebar) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, flexDirection: 'row' }}>
+        <DesktopSidebar />
+        <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center' }}>
+          <View
+            style={[
+              {
+                flex: 1,
+                width: '100%',
+                maxWidth: fullWidth ? undefined : maxWidth,
+                paddingHorizontal: 20,
+              },
+              style,
+            ]}
+          >
+            {children}
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Em Tablet Web (ou Desktop sem sidebar, ex: Login), centra o conteúdo para não esticar
+  if ((isDesktop || isTablet) && !fullWidth) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center' }}>
+        <View
+          style={[
+            {
+              flex: 1,
+              width: '100%',
+              maxWidth,
+            },
+            style,
+          ]}
+        >
+          {children}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={[{ flex: 1, backgroundColor: colors.bg }, style]}>
       {children}

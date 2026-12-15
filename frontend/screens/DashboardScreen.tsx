@@ -22,12 +22,15 @@ import SubscriptionPaywallModal from '../components/SubscriptionPaywallModal';
 import { WeeklyCheckInModal } from '../components/WeeklyCheckInModal';
 import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
+import { useResponsive } from '../hooks/useResponsive';
 
 export default function DashboardScreen({ navigation }: any) {
   const { user, trial, coach, setUser, setTrial, setCoach } = useAuthStore();
   const { colors } = useTheme();
   const { t } = useLanguage();
+  const { isDesktop, isWideDesktop } = useResponsive();
   const styles = useMemo(() => getStyles(colors), [colors]);
+  const coachColumns = isWideDesktop ? 3 : isDesktop ? 2 : 1;
   const isCoach = user?.role === 'COACH';
   const isWeb = Platform.OS === 'web';
   const isLocked = isCoach && !!trial?.isExpired && user?.subscriptionStatus !== 'active';
@@ -183,7 +186,13 @@ export default function DashboardScreen({ navigation }: any) {
 
       return (
         <TouchableOpacity
-          style={styles.clientCard}
+          style={[
+            styles.clientCard,
+            coachColumns > 1 && {
+              flex: 1,
+              maxWidth: coachColumns === 3 ? '32.6%' : '49.2%',
+            },
+          ]}
           onPress={() => navigation.navigate('ClientDetails', { clientId: item.id })}
           activeOpacity={0.8}
         >
@@ -260,7 +269,10 @@ export default function DashboardScreen({ navigation }: any) {
     return (
       <Screen>
         <FlatList
+          key={`coach-grid-${coachColumns}`}
           data={clients}
+          numColumns={coachColumns}
+          columnWrapperStyle={coachColumns > 1 ? { gap: 12 } : undefined}
           keyExtractor={(item) => item.id}
           renderItem={renderClientCard}
           contentContainerStyle={styles.list}

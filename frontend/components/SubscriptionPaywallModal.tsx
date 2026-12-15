@@ -324,6 +324,9 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     maxHeight: '90%',
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
     overflow: 'hidden',
   },
   scrollContent: {

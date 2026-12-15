@@ -286,15 +286,25 @@ export default function DashboardScreen({ navigation }: any) {
                   </View>
                   <Text style={styles.hello}>{t('dashboard.hello')}, {firstName}</Text>
                 </View>
-                <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
-                  {user?.picture ? (
-                    <Image source={{ uri: user.picture }} style={styles.avatar} />
-                  ) : (
-                    <View style={styles.avatarFallback}>
-                      <Text style={styles.avatarLetter}>{initial}</Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
+                {isDesktop ? (
+                  <TouchableOpacity
+                    style={[styles.action, styles.actionPrimary, { flex: 0, flexDirection: 'row', paddingHorizontal: 18, paddingVertical: 11 }]}
+                    onPress={() => setShowInviteModal(true)}
+                  >
+                    <Ionicons name="person-add" size={16} color={colors.bg} />
+                    <Text style={styles.actionPrimaryText}>{t('dashboard.inviteStudent')}</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
+                    {user?.picture ? (
+                      <Image source={{ uri: user.picture }} style={styles.avatar} />
+                    ) : (
+                      <View style={styles.avatarFallback}>
+                        <Text style={styles.avatarLetter}>{initial}</Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                )}
               </View>
 
               {/* Banner de Subscrição / Trial (Web abre Stripe; Mobile Nativo é apenas informativo sem CTA de pagamento) */}
@@ -396,40 +406,42 @@ export default function DashboardScreen({ navigation }: any) {
                 </Card>
               </View>
 
-              {/* Botões de Ação Rápida */}
-              <View style={styles.actions}>
-                <TouchableOpacity
-                  style={[styles.action, styles.actionPrimary]}
-                  onPress={() => setShowInviteModal(true)}
-                >
-                  <Ionicons name="person-add" size={18} color={colors.bg} />
-                  <Text style={styles.actionPrimaryText}>{t('dashboard.inviteStudent')}</Text>
-                </TouchableOpacity>
+              {/* Botões de Ação Rápida (Apenas Mobile/Tablet; no Desktop estão na Sidebar) */}
+              {!isDesktop ? (
+                <View style={styles.actions}>
+                  <TouchableOpacity
+                    style={[styles.action, styles.actionPrimary]}
+                    onPress={() => setShowInviteModal(true)}
+                  >
+                    <Ionicons name="person-add" size={18} color={colors.bg} />
+                    <Text style={styles.actionPrimaryText}>{t('dashboard.inviteStudent')}</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={styles.action}
-                  onPress={() => navigation.navigate('Templates')}
-                >
-                  <Ionicons name="library-outline" size={19} color={colors.accent} />
-                  <Text style={styles.actionText}>{t('dashboard.templates')}</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.action}
+                    onPress={() => navigation.navigate('Templates')}
+                  >
+                    <Ionicons name="library-outline" size={19} color={colors.accent} />
+                    <Text style={styles.actionText}>{t('dashboard.templates')}</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={styles.action}
-                  onPress={() => navigation.navigate('CreateWorkout', { isTemplate: true })}
-                >
-                  <Ionicons name="add" size={20} color={colors.accent} />
-                  <Text style={styles.actionText}>{t('dashboard.createWorkout')}</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.action}
+                    onPress={() => navigation.navigate('CreateWorkout', { isTemplate: true })}
+                  >
+                    <Ionicons name="add" size={20} color={colors.accent} />
+                    <Text style={styles.actionText}>{t('dashboard.createWorkout')}</Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={styles.action}
-                  onPress={() => navigation.navigate('AIGenerator')}
-                >
-                  <Ionicons name="flash-outline" size={20} color={colors.accent} />
-                  <Text style={styles.actionText}>{t('dashboard.aiGenerator')}</Text>
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    style={styles.action}
+                    onPress={() => navigation.navigate('AIGenerator')}
+                  >
+                    <Ionicons name="flash-outline" size={20} color={colors.accent} />
+                    <Text style={styles.actionText}>{t('dashboard.aiGenerator')}</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
 
               {/* Título da Lista de Clientes */}
               <View style={styles.sectionHeader}>
@@ -489,9 +501,14 @@ export default function DashboardScreen({ navigation }: any) {
   const availableRoutineTags = Array.from(new Set(workouts.map((w: any) => w.routineTag).filter(Boolean))).sort();
   const displayedWorkouts = selectedRoutineFilter === 'ALL' ? workouts : workouts.filter((w: any) => w.routineTag === selectedRoutineFilter);
 
+  const clientColumns = isDesktop ? 2 : 1;
+
   const renderWorkoutCard = ({ item }: any) => (
     <TouchableOpacity
-      style={styles.workoutCard}
+      style={[
+        styles.workoutCard,
+        clientColumns > 1 && { flex: 1, maxWidth: '49.2%' },
+      ]}
       onPress={() => navigation.navigate('WorkoutDetails', { workoutId: item.id })}
       activeOpacity={0.8}
     >
@@ -520,7 +537,10 @@ export default function DashboardScreen({ navigation }: any) {
   return (
     <Screen>
       <FlatList
+        key={`client-workouts-${clientColumns}`}
         data={displayedWorkouts}
+        numColumns={clientColumns}
+        columnWrapperStyle={clientColumns > 1 ? { gap: 12 } : undefined}
         keyExtractor={(item) => item.id}
         renderItem={renderWorkoutCard}
         contentContainerStyle={styles.list}
@@ -531,15 +551,17 @@ export default function DashboardScreen({ navigation }: any) {
                 <Text style={styles.kicker}>{t('dashboard.myDashboard')}</Text>
                 <Text style={styles.hello}>{t('dashboard.hello')}, {firstName}</Text>
               </View>
-              <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
-                {user?.picture ? (
-                  <Image source={{ uri: user.picture }} style={styles.avatar} />
-                ) : (
-                  <View style={styles.avatarFallback}>
-                    <Text style={styles.avatarLetter}>{initial}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
+              {!isDesktop ? (
+                <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
+                  {user?.picture ? (
+                    <Image source={{ uri: user.picture }} style={styles.avatar} />
+                  ) : (
+                    <View style={styles.avatarFallback}>
+                      <Text style={styles.avatarLetter}>{initial}</Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ) : null}
             </View>
 
             {/* Banner de Treinador Associado com Acesso ao Chat */}
@@ -618,21 +640,23 @@ export default function DashboardScreen({ navigation }: any) {
               </Card>
             </TouchableOpacity>
 
-            {/* Ações do Cliente */}
-            <View style={styles.actions}>
-              <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('Nutrition')}>
-                <Ionicons name="restaurant-outline" size={20} color={colors.accent} />
-                <Text style={styles.actionText}>{t('dashboard.nutritionAndPhotos')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('History')}>
-                <Ionicons name="time-outline" size={20} color={colors.accent} />
-                <Text style={styles.actionText}>{t('dashboard.history')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('Profile')}>
-                <Ionicons name="scale-outline" size={20} color={colors.accent} />
-                <Text style={styles.actionText}>{t('dashboard.metricsWeight')}</Text>
-              </TouchableOpacity>
-            </View>
+            {/* Ações do Cliente (Apenas Mobile/Tablet; no Desktop já estão na Sidebar) */}
+            {!isDesktop ? (
+              <View style={styles.actions}>
+                <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('Nutrition')}>
+                  <Ionicons name="restaurant-outline" size={20} color={colors.accent} />
+                  <Text style={styles.actionText}>{t('dashboard.nutritionAndPhotos')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('History')}>
+                  <Ionicons name="time-outline" size={20} color={colors.accent} />
+                  <Text style={styles.actionText}>{t('dashboard.history')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('Profile')}>
+                  <Ionicons name="scale-outline" size={20} color={colors.accent} />
+                  <Text style={styles.actionText}>{t('dashboard.metricsWeight')}</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
 
             <Text style={styles.studentWorkoutsTitle}>{t('dashboard.assignedWorkouts')}</Text>
 

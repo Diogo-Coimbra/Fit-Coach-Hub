@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "nodemon src/server.ts",
     "build": "prisma generate && tsc",
+    "db:push": "prisma db push",
+    "db:validate": "prisma validate",
     "start": "node dist/server.js"
   },
   "keywords": [],

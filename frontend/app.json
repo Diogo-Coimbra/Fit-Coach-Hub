@@ -17,6 +17,7 @@
       "usesAppleSignIn": true,
       "bundleIdentifier": "com.diogocoimbra.fitcoachhub",
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "A aplicação necessita de acesso à câmara para fotografar pratos para cálculo de calorias por IA e fotos de evolução corporal.",
         "NSMicrophoneUsageDescription": "A aplicação necessita de acesso ao microfone para permitir o envio de notas de voz no chat com o treinador.",
         "NSPhotoLibraryUsageDescription": "A aplicação necessita de acesso à galeria de fotos para envio de check-ins semanais e registo de refeições."
@@ -24,7 +25,7 @@
     },
     "android": {
       "package": "com.diogocoimbra.fitcoachhub",
-      "usesCleartextTraffic": true,
+      "usesCleartextTraffic": false,
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#0B0D10",
@@ -35,9 +36,7 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"

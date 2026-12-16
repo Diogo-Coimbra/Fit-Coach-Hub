@@ -45,7 +45,7 @@ export default function DesktopSidebar() {
         { key: 'profile', route: 'Profile', label: t('profile.title'), icon: 'person-circle-outline' },
       ]
     : [
-        { key: 'dashboard', route: 'Dashboard', label: t('dashboard.assignedWorkouts'), icon: 'barbell-outline' },
+        { key: 'dashboard', route: 'Dashboard', label: t('dashboard.myTraining'), icon: 'barbell-outline' },
         { key: 'nutrition', route: 'Nutrition', label: t('dashboard.nutritionAndPhotos'), icon: 'restaurant-outline' },
         { key: 'history', route: 'History', label: t('dashboard.history'), icon: 'calendar-outline' },
         { key: 'profile', route: 'Profile', label: t('profile.title'), icon: 'person-circle-outline' },

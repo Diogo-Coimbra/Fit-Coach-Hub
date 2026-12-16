@@ -503,7 +503,7 @@ export default function ProfileScreen({ navigation }: any) {
                     disabled={isLinkingCoach}
                   >
                     {isLinkingCoach ? (
-                      <ActivityIndicator color={colors.bg} size="small" />
+                      <ActivityIndicator color="#FFFFFF" size="small" />
                     ) : (
                       <Text style={styles.inviteBtnText}>{t('profile.linkBtn')}</Text>
                     )}
@@ -966,6 +966,7 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
   },
   inviteInput: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: colors.surface2,
     color: colors.text,
     paddingHorizontal: 14,
@@ -983,9 +984,10 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   inviteBtnText: {
-    color: colors.bg,
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
   },

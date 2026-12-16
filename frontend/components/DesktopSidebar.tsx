@@ -29,7 +29,10 @@ export default function DesktopSidebar() {
 
   const navItems: NavItem[] = isCoach
     ? [
-        { key: 'dashboard', route: 'Dashboard', label: t('dashboard.myStudents'), icon: 'people-outline' },
+        { key: 'dashboard-clients', route: 'Dashboard', params: { tab: 'clients' }, label: t('dashboard.myStudents'), icon: 'people-outline' },
+        { key: 'dashboard-training', route: 'Dashboard', params: { tab: 'training' }, label: t('dashboard.myTraining'), icon: 'barbell-outline' },
+        { key: 'nutrition', route: 'Nutrition', label: t('dashboard.nutritionAndPhotos'), icon: 'restaurant-outline' },
+        { key: 'history', route: 'History', label: t('dashboard.history'), icon: 'calendar-outline' },
         { key: 'templates', route: 'Templates', label: t('dashboard.templates'), icon: 'library-outline' },
         {
           key: 'create',
@@ -48,10 +51,16 @@ export default function DesktopSidebar() {
         { key: 'profile', route: 'Profile', label: t('profile.title'), icon: 'person-circle-outline' },
       ];
 
-  const isRouteActive = (itemRoute: string) => {
-    if (route.name === itemRoute) return true;
-    if (itemRoute === 'Dashboard' && route.name === 'ClientDetails') return true;
-    return false;
+  const currentTab = (route.params as any)?.tab || 'clients';
+
+  const isRouteActive = (item: NavItem) => {
+    if (item.key === 'dashboard-clients') {
+      return (route.name === 'Dashboard' && currentTab !== 'training') || route.name === 'ClientDetails';
+    }
+    if (item.key === 'dashboard-training') {
+      return route.name === 'Dashboard' && currentTab === 'training';
+    }
+    return route.name === item.route;
   };
 
   return (
@@ -145,7 +154,7 @@ export default function DesktopSidebar() {
       {/* Navegação Principal */}
       <View style={styles.navList}>
         {navItems.map((item) => {
-          const active = isRouteActive(item.route);
+          const active = isRouteActive(item);
           return (
             <TouchableOpacity
               key={item.key}

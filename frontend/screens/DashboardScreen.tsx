@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -24,7 +24,7 @@ import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
 import { useResponsive } from '../hooks/useResponsive';
 
-export default function DashboardScreen({ navigation }: any) {
+export default function DashboardScreen({ navigation, route }: any) {
   const { user, trial, coach, setUser, setTrial, setCoach } = useAuthStore();
   const { colors } = useTheme();
   const { t } = useLanguage();
@@ -63,8 +63,19 @@ export default function DashboardScreen({ navigation }: any) {
   };
 
   // Estados do Treinador (COACH)
+  const [coachTab, setCoachTab] = useState<'clients' | 'training'>(
+    route?.params?.tab === 'training' ? 'training' : 'clients'
+  );
   const [clients, setClients] = useState<any[]>([]);
   const [showInviteModal, setShowInviteModal] = useState(false);
+
+  useEffect(() => {
+    if (route?.params?.tab === 'training') {
+      setCoachTab('training');
+    } else if (route?.params?.tab === 'clients') {
+      setCoachTab('clients');
+    }
+  }, [route?.params?.tab]);
 
   // Estados do Aluno (CLIENT)
   const [workouts, setWorkouts] = useState<any[]>([]);
@@ -114,7 +125,7 @@ export default function DashboardScreen({ navigation }: any) {
       if (meData?.coach !== undefined) await setCoach(meData.coach);
       if (meData?.trial) setTrial(meData.trial);
 
-      setWorkouts(workoutsData || []);
+      setWorkouts((workoutsData || []).filter((w: any) => !w.isTemplate));
       setTotalLogs(logsData.length || 0);
 
       const summedMinutes = logsData.reduce((acc: number, log: any) => {
@@ -147,12 +158,12 @@ export default function DashboardScreen({ navigation }: any) {
 
   useFocusEffect(
     useCallback(() => {
-      if (isCoach) {
+      if (isCoach && coachTab === 'clients') {
         fetchCoachData();
       } else {
         fetchClientData();
       }
-    }, [isCoach, user?.id])
+    }, [isCoach, coachTab, user?.id])
   );
 
   const formatTotalTime = (mins: number) => {
@@ -166,10 +177,92 @@ export default function DashboardScreen({ navigation }: any) {
   const firstName = user?.name?.split(' ')[0] || 'Treinador';
   const initial = (user?.name || 'U').charAt(0).toUpperCase();
 
+  const renderCoachModeSwitcher = () => {
+    if (!isCoach) return null;
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderWidth: 1,
+          borderRadius: radius.md,
+          padding: 4,
+          marginBottom: space.md,
+          gap: 6,
+        }}
+      >
+        <TouchableOpacity
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            paddingVertical: 9,
+            borderRadius: radius.sm,
+            backgroundColor: coachTab === 'clients' ? colors.accent : 'transparent',
+          }}
+          onPress={() => {
+            setCoachTab('clients');
+            navigation.setParams?.({ tab: 'clients' });
+          }}
+        >
+          <Ionicons
+            name="people-outline"
+            size={16}
+            color={coachTab === 'clients' ? '#FFFFFF' : colors.muted}
+          />
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: coachTab === 'clients' ? '700' : '600',
+              color: coachTab === 'clients' ? '#FFFFFF' : colors.muted,
+            }}
+          >
+            {t('dashboard.myStudents')}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            paddingVertical: 9,
+            borderRadius: radius.sm,
+            backgroundColor: coachTab === 'training' ? colors.accent : 'transparent',
+          }}
+          onPress={() => {
+            setCoachTab('training');
+            navigation.setParams?.({ tab: 'training' });
+          }}
+        >
+          <Ionicons
+            name="barbell-outline"
+            size={16}
+            color={coachTab === 'training' ? '#FFFFFF' : colors.muted}
+          />
+          <Text
+            style={{
+              fontSize: 13,
+              fontWeight: coachTab === 'training' ? '700' : '600',
+              color: coachTab === 'training' ? '#FFFFFF' : colors.muted,
+            }}
+          >
+            {t('dashboard.myTraining')}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
   // ==========================================
   // RENDER: VISTA DO PERSONAL TRAINER (COACH)
   // ==========================================
-  if (isCoach) {
+  if (isCoach && coachTab === 'clients') {
     const totalWeeklyClientWorkouts = clients.reduce(
       (sum, c) => sum + (c.weeklyWorkoutsCount || 0),
       0
@@ -306,6 +399,9 @@ export default function DashboardScreen({ navigation }: any) {
                   </TouchableOpacity>
                 )}
               </View>
+
+              {/* Alternador Alunos vs O Meu Treino */}
+              {!isDesktop ? renderCoachModeSwitcher() : null}
 
               {/* Banner de Subscrição / Trial (Web abre Stripe; Mobile Nativo é apenas informativo sem CTA de pagamento) */}
               <TouchableOpacity
@@ -548,10 +644,22 @@ export default function DashboardScreen({ navigation }: any) {
           <View>
             <View style={styles.header}>
               <View>
-                <Text style={styles.kicker}>{t('dashboard.myDashboard')}</Text>
+                <Text style={styles.kicker}>
+                  {isCoach ? t('dashboard.myTraining') : t('dashboard.myDashboard')}
+                </Text>
                 <Text style={styles.hello}>{t('dashboard.hello')}, {firstName}</Text>
               </View>
-              {!isDesktop ? (
+              {isCoach && isDesktop ? (
+                <TouchableOpacity
+                  style={[styles.action, styles.actionPrimary, { flex: 0, flexDirection: 'row', paddingHorizontal: 18, paddingVertical: 11 }]}
+                  onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
+                >
+                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>
+                    {t('dashboard.createPersonalWorkout')}
+                  </Text>
+                </TouchableOpacity>
+              ) : !isDesktop ? (
                 <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
                   {user?.picture ? (
                     <Image source={{ uri: user.picture }} style={styles.avatar} />
@@ -563,6 +671,9 @@ export default function DashboardScreen({ navigation }: any) {
                 </TouchableOpacity>
               ) : null}
             </View>
+
+            {/* Alternador Alunos vs O Meu Treino (Mobile/Tablet para Coach) */}
+            {!isDesktop ? renderCoachModeSwitcher() : null}
 
             {/* Banner de Treinador Associado com Acesso ao Chat */}
             {coach ? (
@@ -640,9 +751,20 @@ export default function DashboardScreen({ navigation }: any) {
               </Card>
             </TouchableOpacity>
 
-            {/* Ações do Cliente (Apenas Mobile/Tablet; no Desktop já estão na Sidebar) */}
+            {/* Ações do Cliente / Treino Pessoal do Coach (Mobile/Tablet; no Desktop já estão na Sidebar) */}
             {!isDesktop ? (
               <View style={styles.actions}>
+                {isCoach ? (
+                  <TouchableOpacity
+                    style={[styles.action, styles.actionPrimary]}
+                    onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
+                  >
+                    <Ionicons name="add" size={20} color="#FFFFFF" />
+                    <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>
+                      {t('dashboard.createWorkout')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
                 <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('Nutrition')}>
                   <Ionicons name="restaurant-outline" size={20} color={colors.accent} />
                   <Text style={styles.actionText}>{t('dashboard.nutritionAndPhotos')}</Text>
@@ -651,14 +773,18 @@ export default function DashboardScreen({ navigation }: any) {
                   <Ionicons name="time-outline" size={20} color={colors.accent} />
                   <Text style={styles.actionText}>{t('dashboard.history')}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('Profile')}>
-                  <Ionicons name="scale-outline" size={20} color={colors.accent} />
-                  <Text style={styles.actionText}>{t('dashboard.metricsWeight')}</Text>
-                </TouchableOpacity>
+                {!isCoach ? (
+                  <TouchableOpacity style={styles.action} onPress={() => navigation.navigate('Profile')}>
+                    <Ionicons name="scale-outline" size={20} color={colors.accent} />
+                    <Text style={styles.actionText}>{t('dashboard.metricsWeight')}</Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
             ) : null}
 
-            <Text style={styles.studentWorkoutsTitle}>{t('dashboard.assignedWorkouts')}</Text>
+            <Text style={styles.studentWorkoutsTitle}>
+              {isCoach ? t('dashboard.myTraining') : t('dashboard.assignedWorkouts')}
+            </Text>
 
             {availableRoutineTags.length > 0 && (
               <ScrollView
@@ -717,8 +843,18 @@ export default function DashboardScreen({ navigation }: any) {
             <View style={styles.emptyWorkoutsContainer}>
               <Ionicons name="barbell-outline" size={44} color={colors.muted} style={{ marginBottom: 10, opacity: 0.6 }} />
               <Text style={styles.empty}>
-                {t('dashboard.noWorkoutsAssigned')}
+                {isCoach ? t('dashboard.noPersonalWorkouts') : t('dashboard.noWorkoutsAssigned')}
               </Text>
+              {isCoach ? (
+                <TouchableOpacity
+                  style={[styles.inviteButton, { marginTop: 14 }]}
+                  onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
+                >
+                  <Text style={[styles.inviteButtonText, { color: '#FFFFFF' }]}>
+                    {t('dashboard.createPersonalWorkout')}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
           )
         }
@@ -729,6 +865,14 @@ export default function DashboardScreen({ navigation }: any) {
         onClose={() => setShowCheckInModal(false)}
         onSuccess={() => fetchClientData()}
       />
+
+      {isCoach ? (
+        <SubscriptionPaywallModal
+          visible={isLocked || (isWeb && showPaywallModal)}
+          canDismiss={!isLocked}
+          onDismiss={() => setShowPaywallModal(false)}
+        />
+      ) : null}
     </Screen>
   );
 }

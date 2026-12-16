@@ -64,6 +64,9 @@ export interface Translations {
     currentStreak: string;
     sessions: string;
     myStudents: string;
+    myTraining: string;
+    createPersonalWorkout: string;
+    noPersonalWorkouts: string;
     inviteStudent: string;
     templates: string;
     createWorkout: string;
@@ -692,6 +695,9 @@ export const translations: Record<Language, Translations> = {
       currentStreak: 'Streak Atual',
       sessions: 'sessões',
       myStudents: 'Os Meus Alunos',
+      myTraining: 'O Meu Treino',
+      createPersonalWorkout: '+ Criar Treino Pessoal',
+      noPersonalWorkouts: 'Ainda não tens treinos pessoais criados. Cria o teu primeiro plano para treinares no Gym Mode!',
       inviteStudent: '+ Convidar Aluno',
       templates: 'Modelos',
       createWorkout: 'Criar Treino',
@@ -1319,6 +1325,9 @@ export const translations: Record<Language, Translations> = {
       currentStreak: 'Current Streak',
       sessions: 'sessions',
       myStudents: 'My Students',
+      myTraining: 'My Training',
+      createPersonalWorkout: '+ Create Personal Workout',
+      noPersonalWorkouts: 'You have no personal workouts yet. Create your first plan to train in Gym Mode!',
       inviteStudent: '+ Invite Student',
       templates: 'Templates',
       createWorkout: 'Create Workout',
@@ -1946,6 +1955,9 @@ export const translations: Record<Language, Translations> = {
       currentStreak: 'Racha Actual',
       sessions: 'sesiones',
       myStudents: 'Mis Alumnos',
+      myTraining: 'Mi Entreno',
+      createPersonalWorkout: '+ Crear Entreno Personal',
+      noPersonalWorkouts: 'Aún no tienes entrenos personales. ¡Crea tu primer plan para entrenar en Gym Mode!',
       inviteStudent: '+ Invitar Alumno',
       templates: 'Plantillas',
       createWorkout: 'Crear Rutina',
@@ -2573,6 +2585,9 @@ export const translations: Record<Language, Translations> = {
       currentStreak: 'Série Actuelle',
       sessions: 'séances',
       myStudents: 'Mes Élèves',
+      myTraining: 'Mon Entraînement',
+      createPersonalWorkout: '+ Créer un Entraînement',
+      noPersonalWorkouts: 'Tu n\'as pas encore d\'entraînements personnels. Crée ton premier plan pour t\'entraîner en Gym Mode !',
       inviteStudent: '+ Inviter un Élève',
       templates: 'Modèles',
       createWorkout: 'Créer une Séance',

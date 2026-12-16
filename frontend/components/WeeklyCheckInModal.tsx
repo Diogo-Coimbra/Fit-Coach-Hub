@@ -18,6 +18,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
 import { api } from '../services/api';
+import { showAlert } from './ui';
 
 interface WeeklyCheckInModalProps {
   visible: boolean;
@@ -56,7 +57,7 @@ export const WeeklyCheckInModal: React.FC<WeeklyCheckInModalProps> = ({
     try {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert(t('common.error'), t('weeklyCheckIn.permissionError'));
+        showAlert(t('common.error'), t('weeklyCheckIn.permissionError'));
         return;
       }
 
@@ -64,13 +65,17 @@ export const WeeklyCheckInModal: React.FC<WeeklyCheckInModalProps> = ({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         aspect: [3, 4],
-        quality: 0.6,
+        quality: 0.5,
         base64: true,
       });
 
       if (!result.canceled && result.assets[0]) {
         const asset = result.assets[0];
-        const base64Data = asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : null;
+        const base64Data = asset.base64
+          ? `data:image/jpeg;base64,${asset.base64}`
+          : asset.uri?.startsWith('data:')
+          ? asset.uri
+          : null;
 
         if (type === 'front') {
           setFrontPhotoUri(asset.uri);
@@ -85,14 +90,14 @@ export const WeeklyCheckInModal: React.FC<WeeklyCheckInModalProps> = ({
       }
     } catch (err: any) {
       console.error('Erro ao escolher foto:', err);
-      Alert.alert(t('common.error'), t('weeklyCheckIn.photoPickError'));
+      showAlert(t('common.error'), t('weeklyCheckIn.photoPickError'));
     }
   };
 
   const handleSubmit = async () => {
     const numWeight = parseFloat(weight.replace(',', '.'));
     if (isNaN(numWeight) || numWeight <= 20 || numWeight >= 300) {
-      Alert.alert(t('common.error'), t('weeklyCheckIn.invalidWeightError'));
+      showAlert(t('common.error'), t('weeklyCheckIn.invalidWeightError'));
       return;
     }
 
@@ -111,22 +116,24 @@ export const WeeklyCheckInModal: React.FC<WeeklyCheckInModalProps> = ({
         sidePhotoBase64,
       });
 
-      Alert.alert(
+      showAlert(
         t('weeklyCheckIn.submitSuccessTitle'),
-        t('weeklyCheckIn.submitSuccessMsg'),
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              onClose();
-              if (onSuccess) onSuccess();
-            },
-          },
-        ]
+        t('weeklyCheckIn.submitSuccessMsg')
       );
+      setWeight('');
+      setNotes('');
+      setPainNotes('');
+      setFrontPhotoBase64(null);
+      setFrontPhotoUri(null);
+      setBackPhotoBase64(null);
+      setBackPhotoUri(null);
+      setSidePhotoBase64(null);
+      setSidePhotoUri(null);
+      onClose();
+      if (onSuccess) onSuccess();
     } catch (error: any) {
       console.error('Erro ao submeter check-in:', error);
-      Alert.alert(t('common.error'), error.message || t('weeklyCheckIn.submitError'));
+      showAlert(t('common.error'), error.message || t('weeklyCheckIn.submitError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -208,7 +215,8 @@ export const WeeklyCheckInModal: React.FC<WeeklyCheckInModalProps> = ({
                 style={[styles.inputLarge, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface2 }]}
                 placeholder={t('weeklyCheckIn.fastingWeightPlaceholder')}
                 placeholderTextColor={colors.muted}
-                keyboardType="numeric"
+                keyboardType="decimal-pad"
+                inputMode="decimal"
                 value={weight}
                 onChangeText={setWeight}
               />

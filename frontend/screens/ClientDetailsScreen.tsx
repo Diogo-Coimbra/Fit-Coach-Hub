@@ -17,7 +17,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, Screen, ProgressBar } from '../components/ui';
+import { Card, Screen, ProgressBar, showAlert, showConfirm } from '../components/ui';
 import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
 import { LineChart, ChartDataPoint } from '../components/LineChart';
@@ -42,6 +42,7 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
 
   // Relatório PDF
   const [isExportingPDF, setIsExportingPDF] = useState(false);
+  const [isAssignOptionsVisible, setIsAssignOptionsVisible] = useState(false);
 
   // Modal de Comparador de Fotos Antes & Depois
   const [isPhotoCompareVisible, setIsPhotoCompareVisible] = useState(false);
@@ -181,7 +182,7 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
       }
     } catch (error: any) {
       console.error('Erro ao carregar detalhes do aluno:', error);
-      Alert.alert(t('common.error'), error.message || t('common.error'));
+      showAlert(t('common.error'), error.message || t('common.error'));
     } finally {
       setIsLoading(false);
     }
@@ -190,7 +191,7 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
   const handleSendFeedback = async (checkInId: string) => {
     const feedback = feedbackDrafts[checkInId]?.trim();
     if (!feedback) {
-      Alert.alert(t('common.attention'), t('clientDetails.feedbackEmptyAlert'));
+      showAlert(t('common.attention'), t('clientDetails.feedbackEmptyAlert'));
       return;
     }
 
@@ -204,32 +205,27 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
             : c
         )
       );
-      Alert.alert(t('common.success'), t('clientDetails.feedbackSentSuccess'));
+      showAlert(t('common.success'), t('clientDetails.feedbackSentSuccess'));
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('clientDetails.feedbackSentError'));
+      showAlert(t('common.error'), err.message || t('clientDetails.feedbackSentError'));
     } finally {
       setIsSendingFeedback((prev) => ({ ...prev, [checkInId]: false }));
     }
   };
 
   const handleSendPushReminder = async () => {
-    Alert.alert(
+    showConfirm(
       t('clientDetails.sendReminderAlertTitle'),
       t('clientDetails.sendReminderAlertMsg', { name: client?.name || t('clientDetails.studentFile') }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('clientDetails.sendReminderBtn'),
-          onPress: async () => {
-            try {
-              await api.post('/api/coach/notify-inactive', { clientId });
-              Alert.alert(t('common.success'), t('clientDetails.reminderSentSuccess', { name: client?.name || '' }));
-            } catch (err: any) {
-              Alert.alert(t('common.error'), err.message || t('clientDetails.reminderSentError'));
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          await api.post('/api/coach/notify-inactive', { clientId });
+          showAlert(t('common.success'), t('clientDetails.reminderSentSuccess', { name: client?.name || '' }));
+        } catch (err: any) {
+          showAlert(t('common.error'), err.message || t('clientDetails.reminderSentError'));
+        }
+      },
+      { confirmText: t('clientDetails.sendReminderBtn'), cancelText: t('common.cancel') }
     );
   };
 
@@ -302,7 +298,7 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
       });
     } catch (err: any) {
       console.error('Erro ao gerar relatório PDF:', err);
-      Alert.alert(t('common.error'), t('clientDetails.pdfExportError'));
+      showAlert(t('common.error'), t('clientDetails.pdfExportError'));
     } finally {
       setIsExportingPDF(false);
     }
@@ -315,25 +311,19 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
   );
 
   const handleRemoveClient = () => {
-    Alert.alert(
+    showConfirm(
       t('clientDetails.removeStudent'),
       t('clientDetails.confirmRemoveStudent', { name: client?.name || '' }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.remove'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.delete(`/api/coach/clients/${clientId}`);
-              Alert.alert(t('common.success'), t('clientDetails.studentRemovedSuccess'));
-              navigation.goBack();
-            } catch (err: any) {
-              Alert.alert(t('common.error'), err.message || t('common.error'));
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          await api.delete(`/api/coach/clients/${clientId}`);
+          showAlert(t('common.success'), t('clientDetails.studentRemovedSuccess'));
+          navigation.goBack();
+        } catch (err: any) {
+          showAlert(t('common.error'), err.message || t('common.error'));
+        }
+      },
+      { confirmText: t('common.remove'), cancelText: t('common.cancel'), destructive: true }
     );
   };
 
@@ -345,7 +335,7 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
       const data = await api.get('/api/coach/templates');
       setTemplates(data || []);
     } catch (error: any) {
-      Alert.alert(t('common.error'), t('common.error'));
+      showAlert(t('common.error'), t('common.error'));
     } finally {
       setIsLoadingTemplates(false);
     }
@@ -353,54 +343,31 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
 
   // Atribuir modelo selecionado ao aluno
   const handleAssignTemplate = (template: any) => {
-    Alert.alert(
+    showConfirm(
       t('clientDetails.assignTemplateTitle'),
       t('clientDetails.assignTemplateConfirm', { template: template.name, name: client?.name || '' }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.confirm'),
-          onPress: async () => {
-            try {
-              setIsAssigningTemplate(true);
-              await api.post('/api/coach/assign-workout', {
-                clientId,
-                workoutId: template.id,
-              });
-              setIsTemplateModalVisible(false);
-              Alert.alert(t('common.success'), t('clientDetails.assignTemplateSuccess', { template: template.name }));
-              fetchClientDetails();
-            } catch (err: any) {
-              Alert.alert(t('common.error'), err.message || t('common.error'));
-            } finally {
-              setIsAssigningTemplate(false);
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          setIsAssigningTemplate(true);
+          await api.post('/api/coach/assign-workout', {
+            clientId,
+            workoutId: template.id,
+          });
+          setIsTemplateModalVisible(false);
+          showAlert(t('common.success'), t('clientDetails.assignTemplateSuccess', { template: template.name }));
+          fetchClientDetails();
+        } catch (err: any) {
+          showAlert(t('common.error'), err.message || t('common.error'));
+        } finally {
+          setIsAssigningTemplate(false);
+        }
+      },
+      { confirmText: t('common.confirm'), cancelText: t('common.cancel') }
     );
   };
 
   const handleAssignWorkoutOptions = () => {
-    Alert.alert(
-      t('clientDetails.assignWorkout'),
-      t('clientDetails.selectAssignMethod'),
-      [
-        {
-          text: t('clientDetails.fromTemplate'),
-          onPress: () => handleOpenTemplatesModal(),
-        },
-        {
-          text: t('clientDetails.withAI'),
-          onPress: () => navigation.navigate('AIGenerator', { targetClientId: clientId }),
-        },
-        {
-          text: t('clientDetails.createManually'),
-          onPress: () => navigation.navigate('CreateWorkout', { targetClientId: clientId }),
-        },
-        { text: t('common.cancel'), style: 'cancel' },
-      ]
-    );
+    setIsAssignOptionsVisible(true);
   };
 
   // Metas do Aluno
@@ -430,9 +397,9 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
       }));
 
       setIsGoalsModalVisible(false);
-      Alert.alert(t('common.success'), t('clientDetails.goalsSavedSuccess'));
+      showAlert(t('common.success'), t('clientDetails.goalsSavedSuccess'));
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     } finally {
       setIsSavingGoals(false);
     }
@@ -459,7 +426,7 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
       }
     } catch (error) {
       console.error('Erro ao escolher imagem:', error);
-      Alert.alert(t('common.error'), t('common.error'));
+      showAlert(t('common.error'), t('common.error'));
     }
   };
 
@@ -478,7 +445,7 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
 
   const handleSaveAssessment = async () => {
     if (!assessmentWeight.trim()) {
-      Alert.alert(t('common.attention'), t('clientDetails.weightRequiredAlert'));
+      showAlert(t('common.attention'), t('clientDetails.weightRequiredAlert'));
       return;
     }
 
@@ -510,10 +477,10 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
       });
 
       setIsAssessmentModalVisible(false);
-      Alert.alert(t('common.success'), t('clientDetails.assessmentSavedSuccess'));
+      showAlert(t('common.success'), t('clientDetails.assessmentSavedSuccess'));
       fetchClientDetails();
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     } finally {
       setIsSavingAssessment(false);
     }
@@ -1756,6 +1723,127 @@ export default function ClientDetailsScreen({ route, navigation }: any) {
               </ScrollView>
             </View>
           </KeyboardAvoidingView>
+        </Modal>
+
+        {/* Modal de Opções para Atribuir / Prescrever Treino (Compatível Web + Mobile) */}
+        <Modal
+          visible={isAssignOptionsVisible}
+          animationType="fade"
+          transparent={true}
+          onRequestClose={() => setIsAssignOptionsVisible(false)}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: 'rgba(0,0,0,0.65)',
+              justifyContent: 'center',
+              padding: space.lg,
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+                borderRadius: radius.lg,
+                padding: space.lg,
+                width: '100%',
+                maxWidth: 440,
+                alignSelf: 'center',
+                gap: 12,
+              }}
+            >
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>
+                  {t('clientDetails.assignWorkout')}
+                </Text>
+                <TouchableOpacity onPress={() => setIsAssignOptionsVisible(false)}>
+                  <Ionicons name="close" size={22} color={colors.muted} />
+                </TouchableOpacity>
+              </View>
+              <Text style={{ fontSize: 13, color: colors.muted, marginBottom: 4 }}>
+                {t('clientDetails.selectAssignMethod')}
+              </Text>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  backgroundColor: colors.surface2,
+                  borderColor: colors.border,
+                  borderWidth: 1,
+                  borderRadius: radius.md,
+                  padding: 14,
+                }}
+                onPress={() => {
+                  setIsAssignOptionsVisible(false);
+                  handleOpenTemplatesModal();
+                }}
+              >
+                <Ionicons name="library-outline" size={22} color={colors.accent} />
+                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text, flex: 1 }}>
+                  {t('clientDetails.fromTemplate')}
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  backgroundColor: colors.surface2,
+                  borderColor: colors.border,
+                  borderWidth: 1,
+                  borderRadius: radius.md,
+                  padding: 14,
+                }}
+                onPress={() => {
+                  setIsAssignOptionsVisible(false);
+                  navigation.navigate('AIGenerator', { targetClientId: clientId });
+                }}
+              >
+                <Ionicons name="flash-outline" size={22} color={colors.accent} />
+                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text, flex: 1 }}>
+                  {t('clientDetails.withAI')}
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 12,
+                  backgroundColor: colors.surface2,
+                  borderColor: colors.border,
+                  borderWidth: 1,
+                  borderRadius: radius.md,
+                  padding: 14,
+                }}
+                onPress={() => {
+                  setIsAssignOptionsVisible(false);
+                  navigation.navigate('CreateWorkout', { targetClientId: clientId });
+                }}
+              >
+                <Ionicons name="create-outline" size={22} color={colors.accent} />
+                <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text, flex: 1 }}>
+                  {t('clientDetails.createManually')}
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{ alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 16, marginTop: 4 }}
+                onPress={() => setIsAssignOptionsVisible(false)}
+              >
+                <Text style={{ fontSize: 14, fontWeight: '600', color: colors.muted }}>
+                  {t('common.cancel')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </Modal>
 
         <PhotoCompareModal

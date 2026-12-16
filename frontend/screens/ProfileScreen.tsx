@@ -740,7 +740,8 @@ export default function ProfileScreen({ navigation }: any) {
               style={styles.weightInput}
               placeholder="75.5"
               placeholderTextColor={colors.muted}
-              keyboardType="numeric"
+              keyboardType="decimal-pad"
+              inputMode="decimal"
               value={weightInput}
               onChangeText={setWeightInput}
               editable={!isSavingWeight}
@@ -1003,6 +1004,7 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
   weightRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, gap: 10 },
   weightInput: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: colors.surface2,
     color: colors.text,
     padding: 12,
@@ -1012,14 +1014,15 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
     borderColor: colors.border,
     textAlign: 'center',
   },
-  unit: { color: colors.muted, fontSize: 16, fontWeight: '600' },
+  unit: { color: colors.muted, fontSize: 15, fontWeight: '600', flexShrink: 0 },
   logBtn: {
     backgroundColor: colors.accent,
     paddingVertical: 12,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     borderRadius: radius.md,
+    flexShrink: 0,
   },
-  logBtnText: { color: colors.bg, fontSize: 14, fontWeight: '700' },
+  logBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   historyRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

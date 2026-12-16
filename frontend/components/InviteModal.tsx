@@ -7,13 +7,15 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Share,
-  Alert,
+  Platform,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
 import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
+import { showAlert } from './ui';
 
 interface InviteModalProps {
   visible: boolean;
@@ -34,7 +36,7 @@ export default function InviteModal({ visible, onClose, onClientAdded }: InviteM
       const res = await api.post('/api/coach/invites', {});
       setInviteCode(res.code);
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || t('common.error'));
+      showAlert(t('common.error'), err.message || t('common.error'));
     } finally {
       setLoading(false);
     }
@@ -42,12 +44,27 @@ export default function InviteModal({ visible, onClose, onClientAdded }: InviteM
 
   const handleShare = async () => {
     if (!inviteCode) return;
+    const message = t('invite.shareMessage', { code: inviteCode });
+
+    if (Platform.OS === 'web') {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.share) {
+          await navigator.share({ text: message });
+          return;
+        }
+      } catch {
+        // fallback para copiar para o clipboard
+      }
+      await Clipboard.setStringAsync(message);
+      showAlert(t('common.success'), `Código ${inviteCode} copiado para a área de transferência!`);
+      return;
+    }
+
     try {
-      await Share.share({
-        message: t('invite.shareMessage', { code: inviteCode }),
-      });
-    } catch (error) {
-      console.error('Erro ao partilhar:', error);
+      await Share.share({ message });
+    } catch {
+      await Clipboard.setStringAsync(message);
+      showAlert(t('common.success'), `Código ${inviteCode} copiado para a área de transferência!`);
     }
   };
 
@@ -81,8 +98,8 @@ export default function InviteModal({ visible, onClose, onClientAdded }: InviteM
               <Text style={styles.codeExpiry}>{t('invite.validFor')}</Text>
 
               <TouchableOpacity style={styles.shareBtn} onPress={handleShare} activeOpacity={0.8}>
-                <Ionicons name="share-social-outline" size={18} color={colors.bg} />
-                <Text style={styles.shareBtnText}>{t('invite.shareBtn')}</Text>
+                <Ionicons name={Platform.OS === 'web' ? 'copy-outline' : 'share-social-outline'} size={18} color="#FFFFFF" />
+                <Text style={[styles.shareBtnText, { color: '#FFFFFF' }]}>{t('invite.shareBtn')}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -93,11 +110,11 @@ export default function InviteModal({ visible, onClose, onClientAdded }: InviteM
               activeOpacity={0.8}
             >
               {loading ? (
-                <ActivityIndicator color={colors.bg} />
+                <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <>
-                  <Ionicons name="key-outline" size={18} color={colors.bg} />
-                  <Text style={styles.generateBtnText}>{t('invite.generateBtn')}</Text>
+                  <Ionicons name="key-outline" size={18} color="#FFFFFF" />
+                  <Text style={[styles.generateBtnText, { color: '#FFFFFF' }]}>{t('invite.generateBtn')}</Text>
                 </>
               )}
             </TouchableOpacity>

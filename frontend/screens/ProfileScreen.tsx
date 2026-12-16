@@ -453,11 +453,14 @@ export default function ProfileScreen({ navigation }: any) {
                   onPress={() => setLanguage(item.code)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.langFlagText}>{item.flag}</Text>
+                  {Platform.OS !== 'web' ? (
+                    <Text style={styles.langFlagText}>{item.flag}</Text>
+                  ) : null}
                   <Text
                     style={[
                       styles.langOptionText,
-                      isSelected && { color: colors.bg, fontWeight: '700' },
+                      { color: isSelected ? '#FFFFFF' : colors.text },
+                      isSelected && { fontWeight: '700' },
                     ]}
                   >
                     {item.label}

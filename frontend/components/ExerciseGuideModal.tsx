@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as WebBrowser from 'expo-web-browser';
 import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
+import { showAlert } from './ui';
 import { ColorScheme, radius, space } from '../theme';
 
 interface ExerciseGuideModalProps {
@@ -134,7 +135,7 @@ export const ExerciseGuideModal: React.FC<ExerciseGuideModalProps> = ({
       try {
         await WebBrowser.openBrowserAsync(exercise.videoUrl);
       } catch (err: any) {
-        Alert.alert(t('common.error'), 'Não foi possível abrir o link do vídeo.');
+        showAlert(t('common.error'), 'Não foi possível abrir o link do vídeo.');
       }
     } else {
       // Abre pesquisa direta no YouTube com a técnica exata
@@ -143,7 +144,7 @@ export const ExerciseGuideModal: React.FC<ExerciseGuideModalProps> = ({
       try {
         await WebBrowser.openBrowserAsync(url);
       } catch (err: any) {
-        Alert.alert(t('common.error'), 'Não foi possível abrir o navegador.');
+        showAlert(t('common.error'), 'Não foi possível abrir o navegador.');
       }
     }
   };
@@ -154,9 +155,9 @@ export const ExerciseGuideModal: React.FC<ExerciseGuideModalProps> = ({
       setIsSaving(true);
       await onSaveVideoUrl(exercise.id, inputUrl.trim());
       setIsEditingUrl(false);
-      Alert.alert(t('common.success'), t('exerciseGuide.videoUrlSaved'));
+      showAlert(t('common.success'), t('exerciseGuide.videoUrlSaved'));
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.message || 'Erro ao guardar link.');
+      showAlert(t('common.error'), err.message || 'Erro ao guardar link.');
     } finally {
       setIsSaving(false);
     }

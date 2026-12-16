@@ -425,7 +425,9 @@ export default function WorkoutDetailsScreen({ route, navigation }: any) {
           });
         } else {
           const sets = exerciseSets[ex.id] || [];
-          sets.forEach((s) => {
+          const hasAnyCompleted = sets.some((s) => s.completed);
+          const setsToRecord = hasAnyCompleted ? sets.filter((s) => s.completed) : sets;
+          setsToRecord.forEach((s) => {
             flatSets.push({
               exerciseId: ex.id,
               exerciseName: ex.name,
@@ -779,7 +781,7 @@ export default function WorkoutDetailsScreen({ route, navigation }: any) {
                 onPress={() => addSetToExercise(item.id, item.weight, item.reps)}
               >
                 <Ionicons name="add" size={14} color={colors.accent} />
-                <Text style={styles.addSetInlineText}>+ {t('workouts.set')}</Text>
+                <Text style={styles.addSetInlineText}>{t('workouts.set')}</Text>
               </TouchableOpacity>
 
               {sets.length > 1 && (

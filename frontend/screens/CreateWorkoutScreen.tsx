@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { StyleSheet, View, Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, Text } from 'react-native';
 import { useAuthStore } from '../store/useAuthStore';
-import { BackButton, Button, Field, Screen, Subtitle, Title } from '../components/ui';
+import { BackButton, Button, Field, Screen, Subtitle, Title, showAlert } from '../components/ui';
 import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
 import { useTheme } from '../store/useThemeStore';
@@ -32,7 +32,7 @@ export default function CreateWorkoutScreen({ route, navigation }: any) {
 
   const handleCreateWorkout = async () => {
     if (!name.trim()) {
-      Alert.alert(t('common.attention'), t('workouts.nameRequiredAlert'));
+      showAlert(t('common.attention'), t('workouts.nameRequiredAlert'));
       return;
     }
 
@@ -53,6 +53,7 @@ export default function CreateWorkoutScreen({ route, navigation }: any) {
           name: name.trim(),
           description: description.trim() || undefined,
           targetClientId: targetClientId || undefined,
+          isTemplate: false,
           routineTag: routineTag || undefined,
           programName: programName.trim() || undefined,
         });
@@ -60,7 +61,7 @@ export default function CreateWorkoutScreen({ route, navigation }: any) {
       }
     } catch (error: any) {
       console.error('Falha ao criar treino:', error);
-      Alert.alert(t('common.error'), error.message || t('common.error'));
+      showAlert(t('common.error'), error.message || t('common.error'));
     } finally {
       setIsSubmitting(false);
     }

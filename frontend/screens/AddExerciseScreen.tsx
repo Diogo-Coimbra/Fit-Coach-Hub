@@ -11,7 +11,7 @@ import {
   TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BackButton, Button, Field, Screen, Title, Card } from '../components/ui';
+import { BackButton, Button, Field, Screen, Title, Card, showAlert } from '../components/ui';
 import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
 import { useTheme } from '../store/useThemeStore';
@@ -83,11 +83,11 @@ export default function AddExerciseScreen({ route, navigation }: any) {
 
   const handleAddExercise = async () => {
     if (!name.trim()) {
-      Alert.alert(t('workouts.requiredFieldsTitle'), t('workouts.nameRequiredAlert'));
+      showAlert(t('workouts.requiredFieldsTitle'), t('workouts.nameRequiredAlert'));
       return;
     }
     if (!isCardio && (!sets.trim() || !reps.trim())) {
-      Alert.alert(t('workouts.requiredFieldsTitle'), t('workouts.requiredFieldsAlert'));
+      showAlert(t('workouts.requiredFieldsTitle'), t('workouts.requiredFieldsAlert'));
       return;
     }
 
@@ -111,7 +111,7 @@ export default function AddExerciseScreen({ route, navigation }: any) {
       navigation.goBack();
     } catch (error: any) {
       console.error('Falha ao adicionar exercício:', error);
-      Alert.alert(t('common.error'), error.message || t('common.error'));
+      showAlert(t('common.error'), error.message || t('common.error'));
     } finally {
       setIsSubmitting(false);
     }

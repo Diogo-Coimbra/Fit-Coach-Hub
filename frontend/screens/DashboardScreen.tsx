@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, ProgressBar, Screen } from '../components/ui';
+import { Card, ProgressBar, Screen, showAlert, showConfirm } from '../components/ui';
 import { useAuthStore } from '../store/useAuthStore';
 import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
@@ -42,23 +42,18 @@ export default function DashboardScreen({ navigation, route }: any) {
 
   // Enviar Lembrete / Push para Aluno Inativo
   const handleSendInactiveReminder = async (clientId: string, clientName: string) => {
-    Alert.alert(
+    showConfirm(
       'Enviar Lembrete de Treino',
       `Desejas enviar uma notificação push a incentivar ${clientName} a regressar aos treinos?`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Enviar Notificação 🔔',
-          onPress: async () => {
-            try {
-              await api.post('/api/coach/notify-inactive', { clientId });
-              Alert.alert('Sucesso', `Notificação de incentivo enviada a ${clientName}!`);
-            } catch (err: any) {
-              Alert.alert('Erro', err.message || 'Erro ao enviar lembrete.');
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          await api.post('/api/coach/notify-inactive', { clientId });
+          showAlert('Sucesso', `Notificação de incentivo enviada a ${clientName}!`);
+        } catch (err: any) {
+          showAlert('Erro', err.message || 'Erro ao enviar lembrete.');
+        }
+      },
+      { confirmText: 'Enviar Notificação 🔔', cancelText: 'Cancelar' }
     );
   };
 
@@ -654,7 +649,7 @@ export default function DashboardScreen({ navigation, route }: any) {
                   style={[styles.action, styles.actionPrimary, { flex: 0, flexDirection: 'row', paddingHorizontal: 18, paddingVertical: 11 }]}
                   onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
                 >
-                  <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Ionicons name="barbell-outline" size={17} color="#FFFFFF" />
                   <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>
                     {t('dashboard.createPersonalWorkout')}
                   </Text>
@@ -847,7 +842,7 @@ export default function DashboardScreen({ navigation, route }: any) {
               </Text>
               {isCoach ? (
                 <TouchableOpacity
-                  style={[styles.inviteButton, { marginTop: 14 }]}
+                  style={[styles.inviteButton, { marginTop: 14, backgroundColor: colors.accent, borderColor: colors.accent }]}
                   onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
                 >
                   <Text style={[styles.inviteButtonText, { color: '#FFFFFF' }]}>

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { BackButton, Button, Card, Screen, Title, Subtitle } from '../components/ui';
+import { BackButton, Button, Card, Screen, Title, Subtitle, showAlert } from '../components/ui';
 import { ColorScheme, radius, space } from '../theme';
 import { api } from '../services/api';
 import { useTheme } from '../store/useThemeStore';
@@ -48,7 +48,7 @@ export default function TemplatesScreen({ navigation }: any) {
         await api.delete(`/api/coach/templates/${templateId}`);
         setTemplates((prev) => prev.filter((t) => t.id !== templateId));
       } catch (err: any) {
-        Alert.alert(t('common.error'), err.message || t('common.error'));
+        showAlert(t('common.error'), err.message || t('common.error'));
       }
     };
 

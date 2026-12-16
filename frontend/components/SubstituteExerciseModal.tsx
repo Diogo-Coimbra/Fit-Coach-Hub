@@ -13,6 +13,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../store/useThemeStore';
 import { useLanguage } from '../store/useLanguageStore';
+import { showAlert, showConfirm } from './ui';
 import { ColorScheme, radius, space } from '../theme';
 
 export interface ExerciseAlternative {
@@ -166,29 +167,23 @@ export const SubstituteExerciseModal: React.FC<SubstituteExerciseModalProps> = (
   }, [search, selectedCategory, detectedGroup, currentExerciseName]);
 
   const handleSelect = (item: ExerciseAlternative) => {
-    Alert.alert(
+    showConfirm(
       t('substituteExercise.confirmSwapTitle'),
       t('substituteExercise.confirmSwapMessage')
         .replace('{oldName}', currentExerciseName)
         .replace('{newName}', item.name),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.confirm'),
-          style: 'default',
-          onPress: async () => {
-            try {
-              setIsSubmitting(true);
-              await onSubstitute(item.name);
-              onClose();
-            } catch (err: any) {
-              Alert.alert(t('common.error'), err.message || 'Erro ao substituir exercício.');
-            } finally {
-              setIsSubmitting(false);
-            }
-          },
-        },
-      ]
+      async () => {
+        try {
+          setIsSubmitting(true);
+          await onSubstitute(item.name);
+          onClose();
+        } catch (err: any) {
+          showAlert(t('common.error'), err.message || 'Erro ao substituir exercício.');
+        } finally {
+          setIsSubmitting(false);
+        }
+      },
+      { confirmText: t('common.confirm'), cancelText: t('common.cancel') }
     );
   };
 

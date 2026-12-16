@@ -44,7 +44,13 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Fit Coach Hub",
+      "shortName": "Fit Coach Hub",
+      "backgroundColor": "#090D16",
+      "themeColor": "#090D16",
+      "display": "standalone",
+      "lang": "pt"
     },
     "plugins": [
       "expo-apple-authentication",

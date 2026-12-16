@@ -1,0 +1,20 @@
+{
+  "name": "Fit Coach Hub",
+  "short_name": "Fit Coach Hub",
+  "description": "Plataforma para Personal Trainers gerirem clientes, treinos, nutrição e evolução.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090D16",
+  "theme_color": "#090D16",
+  "lang": "pt-PT",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

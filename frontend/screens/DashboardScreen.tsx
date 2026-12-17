@@ -206,13 +206,13 @@ export default function DashboardScreen({ navigation, route }: any) {
           <Ionicons
             name="people-outline"
             size={16}
-            color={coachTab === 'clients' ? '#FFFFFF' : colors.muted}
+            color={coachTab === 'clients' ? colors.onAccent : colors.muted}
           />
           <Text
             style={{
               fontSize: 13,
               fontWeight: coachTab === 'clients' ? '700' : '600',
-              color: coachTab === 'clients' ? '#FFFFFF' : colors.muted,
+              color: coachTab === 'clients' ? colors.onAccent : colors.muted,
             }}
           >
             {t('dashboard.myStudents')}
@@ -238,13 +238,13 @@ export default function DashboardScreen({ navigation, route }: any) {
           <Ionicons
             name="barbell-outline"
             size={16}
-            color={coachTab === 'training' ? '#FFFFFF' : colors.muted}
+            color={coachTab === 'training' ? colors.onAccent : colors.muted}
           />
           <Text
             style={{
               fontSize: 13,
               fontWeight: coachTab === 'training' ? '700' : '600',
-              color: coachTab === 'training' ? '#FFFFFF' : colors.muted,
+              color: coachTab === 'training' ? colors.onAccent : colors.muted,
             }}
           >
             {t('dashboard.myTraining')}
@@ -379,8 +379,8 @@ export default function DashboardScreen({ navigation, route }: any) {
                     style={[styles.action, styles.actionPrimary, { flex: 0, flexDirection: 'row', paddingHorizontal: 18, paddingVertical: 11 }]}
                     onPress={() => setShowInviteModal(true)}
                   >
-                    <Ionicons name="person-add" size={16} color="#FFFFFF" />
-                    <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>{t('dashboard.inviteStudent')}</Text>
+                    <Ionicons name="person-add" size={16} color={colors.onAccent} />
+                    <Text style={[styles.actionPrimaryText, { color: colors.onAccent }]}>{t('dashboard.inviteStudent')}</Text>
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
@@ -504,8 +504,8 @@ export default function DashboardScreen({ navigation, route }: any) {
                     style={[styles.action, styles.actionPrimary]}
                     onPress={() => setShowInviteModal(true)}
                   >
-                    <Ionicons name="person-add" size={18} color="#FFFFFF" />
-                    <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>{t('dashboard.inviteStudent')}</Text>
+                    <Ionicons name="person-add" size={18} color={colors.onAccent} />
+                    <Text style={[styles.actionPrimaryText, { color: colors.onAccent }]}>{t('dashboard.inviteStudent')}</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -649,8 +649,8 @@ export default function DashboardScreen({ navigation, route }: any) {
                   style={[styles.action, styles.actionPrimary, { flex: 0, flexDirection: 'row', paddingHorizontal: 18, paddingVertical: 11 }]}
                   onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
                 >
-                  <Ionicons name="barbell-outline" size={17} color="#FFFFFF" />
-                  <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>
+                  <Ionicons name="barbell-outline" size={17} color={colors.onAccent} />
+                  <Text style={[styles.actionPrimaryText, { color: colors.onAccent }]}>
                     {t('dashboard.createPersonalWorkout')}
                   </Text>
                 </TouchableOpacity>
@@ -733,7 +733,7 @@ export default function DashboardScreen({ navigation, route }: any) {
               <Card style={[styles.checkInCard, { borderColor: colors.accent }]}>
                 <View style={styles.checkInRow}>
                   <View style={[styles.checkInIconBadge, { backgroundColor: colors.accent }]}>
-                    <Ionicons name="clipboard-outline" size={20} color="#FFFFFF" />
+                    <Ionicons name="clipboard-outline" size={20} color={colors.onAccent} />
                   </View>
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.checkInTitle}>📋 {t('checkin.title')}</Text>
@@ -754,8 +754,8 @@ export default function DashboardScreen({ navigation, route }: any) {
                     style={[styles.action, styles.actionPrimary]}
                     onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
                   >
-                    <Ionicons name="add" size={20} color="#FFFFFF" />
-                    <Text style={[styles.actionPrimaryText, { color: '#FFFFFF' }]}>
+                    <Ionicons name="add" size={20} color={colors.onAccent} />
+                    <Text style={[styles.actionPrimaryText, { color: colors.onAccent }]}>
                       {t('dashboard.createWorkout')}
                     </Text>
                   </TouchableOpacity>
@@ -845,7 +845,7 @@ export default function DashboardScreen({ navigation, route }: any) {
                   style={[styles.inviteButton, { marginTop: 14, backgroundColor: colors.accent, borderColor: colors.accent }]}
                   onPress={() => navigation.navigate('CreateWorkout', { isTemplate: false })}
                 >
-                  <Text style={[styles.inviteButtonText, { color: '#FFFFFF' }]}>
+                  <Text style={[styles.inviteButtonText, { color: colors.onAccent }]}>
                     {t('dashboard.createPersonalWorkout')}
                   </Text>
                 </TouchableOpacity>

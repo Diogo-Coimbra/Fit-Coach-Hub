@@ -6,35 +6,38 @@ export type ColorScheme = {
   text: string;
   muted: string;
   accent: string;
+  onAccent: string;
   accentDim: string;
   danger: string;
   dangerDim: string;
 };
 
 export const darkColors: ColorScheme = {
-  bg: '#090D16',
-  surface: '#111827',
-  surface2: '#1A2234',
-  border: '#243047',
-  text: '#F8FAFC',
-  muted: '#94A3B8',
-  accent: '#3B82F6',
-  accentDim: 'rgba(59, 130, 246, 0.15)',
+  bg: '#09090B',
+  surface: '#121215',
+  surface2: '#1B1B20',
+  border: '#27272A',
+  text: '#FAFAFA',
+  muted: '#A1A1AA',
+  accent: '#FAFAFA',
+  onAccent: '#09090B',
+  accentDim: 'rgba(250, 250, 250, 0.10)',
   danger: '#EF4444',
   dangerDim: 'rgba(239, 68, 68, 0.12)',
 };
 
 export const lightColors: ColorScheme = {
-  bg: '#F8FAFC',
+  bg: '#FAFAFA',
   surface: '#FFFFFF',
-  surface2: '#F1F5F9',
-  border: '#E2E8F0',
-  text: '#0F172A',
-  muted: '#64748B',
-  accent: '#2563EB',
-  accentDim: 'rgba(37, 99, 235, 0.10)',
-  danger: '#EF4444',
-  dangerDim: 'rgba(239, 68, 68, 0.12)',
+  surface2: '#F4F4F5',
+  border: '#E4E4E7',
+  text: '#09090B',
+  muted: '#71717A',
+  accent: '#18181B',
+  onAccent: '#FFFFFF',
+  accentDim: 'rgba(24, 24, 27, 0.07)',
+  danger: '#DC2626',
+  dangerDim: 'rgba(220, 38, 38, 0.10)',
 };
 
 // Cores ativas por defeito (retrocompatibilidade com ficheiros estáticos)

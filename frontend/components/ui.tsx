@@ -243,7 +243,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? '#FFFFFF' : colors.text} />
+        <ActivityIndicator color={variant === 'primary' ? colors.onAccent : colors.text} />
       ) : (
         <View style={styles.btnInner}>
           {icon ? (
@@ -252,7 +252,7 @@ export function Button({
               size={18}
               color={
                 variant === 'primary'
-                  ? '#FFFFFF'
+                  ? colors.onAccent
                   : variant === 'danger'
                   ? colors.danger
                   : colors.text
@@ -263,7 +263,7 @@ export function Button({
             style={[
               styles.btnText,
               { color: colors.text },
-              variant === 'primary' && { color: '#FFFFFF', fontWeight: '700' },
+              variant === 'primary' && { color: colors.onAccent, fontWeight: '700' },
               variant === 'danger' && { color: colors.danger },
             ]}
           >

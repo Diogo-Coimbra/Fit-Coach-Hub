@@ -459,7 +459,7 @@ export default function ProfileScreen({ navigation }: any) {
                   <Text
                     style={[
                       styles.langOptionText,
-                      { color: isSelected ? '#FFFFFF' : colors.text },
+                      { color: isSelected ? colors.onAccent : colors.text },
                       isSelected && { fontWeight: '700' },
                     ]}
                   >
@@ -503,7 +503,7 @@ export default function ProfileScreen({ navigation }: any) {
                     disabled={isLinkingCoach}
                   >
                     {isLinkingCoach ? (
-                      <ActivityIndicator color="#FFFFFF" size="small" />
+                      <ActivityIndicator color={colors.onAccent} size="small" />
                     ) : (
                       <Text style={styles.inviteBtnText}>{t('profile.linkBtn')}</Text>
                     )}
@@ -987,7 +987,7 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
     flexShrink: 0,
   },
   inviteBtnText: {
-    color: '#FFFFFF',
+    color: colors.onAccent,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -1027,7 +1027,7 @@ const getStyles = (colors: ColorScheme) => StyleSheet.create({
     borderRadius: radius.md,
     flexShrink: 0,
   },
-  logBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  logBtnText: { color: colors.onAccent, fontSize: 14, fontWeight: '700' },
   historyRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

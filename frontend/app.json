@@ -47,8 +47,8 @@
       "favicon": "./assets/favicon.png",
       "name": "Fit Coach Hub",
       "shortName": "Fit Coach Hub",
-      "backgroundColor": "#090D16",
-      "themeColor": "#090D16",
+      "backgroundColor": "#09090B",
+      "themeColor": "#09090B",
       "display": "standalone",
       "lang": "pt"
     },

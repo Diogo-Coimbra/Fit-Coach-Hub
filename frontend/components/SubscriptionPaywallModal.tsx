@@ -219,11 +219,11 @@ export default function SubscriptionPaywallModal({
                   activeOpacity={0.8}
                 >
                   {isLoading ? (
-                    <ActivityIndicator color={'#FFFFFF'} size="small" />
+                    <ActivityIndicator color={colors.onAccent} size="small" />
                   ) : (
                     <>
-                      <Ionicons name="card-outline" size={18} color={'#FFFFFF'} />
-                      <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
+                      <Ionicons name="card-outline" size={18} color={colors.onAccent} />
+                      <Text style={[styles.primaryBtnText, { color: colors.onAccent }]}>
                         {t('subscription.activateStripe')}
                       </Text>
                     </>
@@ -255,15 +255,15 @@ export default function SubscriptionPaywallModal({
                 >
                   {isRefreshing ? (
                     <>
-                      <ActivityIndicator color={'#FFFFFF'} size="small" />
-                      <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
+                      <ActivityIndicator color={colors.onAccent} size="small" />
+                      <Text style={[styles.primaryBtnText, { color: colors.onAccent }]}>
                         {t('subscription.refreshingStatus')}
                       </Text>
                     </>
                   ) : (
                     <>
-                      <Ionicons name="refresh-outline" size={18} color={'#FFFFFF'} />
-                      <Text style={[styles.primaryBtnText, { color: '#FFFFFF' }]}>
+                      <Ionicons name="refresh-outline" size={18} color={colors.onAccent} />
+                      <Text style={[styles.primaryBtnText, { color: colors.onAccent }]}>
                         {t('subscription.refreshStatus')}
                       </Text>
                     </>

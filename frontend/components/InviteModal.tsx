@@ -98,8 +98,8 @@ export default function InviteModal({ visible, onClose, onClientAdded }: InviteM
               <Text style={styles.codeExpiry}>{t('invite.validFor')}</Text>
 
               <TouchableOpacity style={styles.shareBtn} onPress={handleShare} activeOpacity={0.8}>
-                <Ionicons name={Platform.OS === 'web' ? 'copy-outline' : 'share-social-outline'} size={18} color="#FFFFFF" />
-                <Text style={[styles.shareBtnText, { color: '#FFFFFF' }]}>{t('invite.shareBtn')}</Text>
+                <Ionicons name={Platform.OS === 'web' ? 'copy-outline' : 'share-social-outline'} size={18} color={colors.onAccent} />
+                <Text style={[styles.shareBtnText, { color: colors.onAccent }]}>{t('invite.shareBtn')}</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -110,11 +110,11 @@ export default function InviteModal({ visible, onClose, onClientAdded }: InviteM
               activeOpacity={0.8}
             >
               {loading ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={colors.onAccent} />
               ) : (
                 <>
-                  <Ionicons name="key-outline" size={18} color="#FFFFFF" />
-                  <Text style={[styles.generateBtnText, { color: '#FFFFFF' }]}>{t('invite.generateBtn')}</Text>
+                  <Ionicons name="key-outline" size={18} color={colors.onAccent} />
+                  <Text style={[styles.generateBtnText, { color: colors.onAccent }]}>{t('invite.generateBtn')}</Text>
                 </>
               )}
             </TouchableOpacity>

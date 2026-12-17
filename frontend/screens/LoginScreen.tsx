@@ -414,7 +414,7 @@ export default function LoginScreen() {
                 style={[
                   styles.modeTabText,
                   { color: colors.text },
-                  authMode === 'login' && { color: '#FFFFFF', fontWeight: '700' },
+                  authMode === 'login' && { color: colors.onAccent, fontWeight: '700' },
                 ]}
               >
                 {t('auth.loginTab')}
@@ -432,7 +432,7 @@ export default function LoginScreen() {
                 style={[
                   styles.modeTabText,
                   { color: colors.text },
-                  authMode === 'register' && { color: '#FFFFFF', fontWeight: '700' },
+                  authMode === 'register' && { color: colors.onAccent, fontWeight: '700' },
                 ]}
               >
                 {t('auth.registerTab')}
@@ -455,13 +455,13 @@ export default function LoginScreen() {
                   <Ionicons
                     name="fitness-outline"
                     size={18}
-                    color={roleToRegister === 'COACH' ? ('#FFFFFF') : colors.text}
+                    color={roleToRegister === 'COACH' ? (colors.onAccent) : colors.text}
                   />
                   <Text
                     style={[
                       styles.roleTabText,
                       { color: colors.text },
-                      roleToRegister === 'COACH' && { color: '#FFFFFF', fontWeight: '700' },
+                      roleToRegister === 'COACH' && { color: colors.onAccent, fontWeight: '700' },
                     ]}
                   >
                     {t('auth.coach')}
@@ -478,13 +478,13 @@ export default function LoginScreen() {
                   <Ionicons
                     name="person-outline"
                     size={18}
-                    color={roleToRegister === 'CLIENT' ? ('#FFFFFF') : colors.text}
+                    color={roleToRegister === 'CLIENT' ? (colors.onAccent) : colors.text}
                   />
                   <Text
                     style={[
                       styles.roleTabText,
                       { color: colors.text },
-                      roleToRegister === 'CLIENT' && { color: '#FFFFFF', fontWeight: '700' },
+                      roleToRegister === 'CLIENT' && { color: colors.onAccent, fontWeight: '700' },
                     ]}
                   >
                     {t('auth.client')}
@@ -595,9 +595,9 @@ export default function LoginScreen() {
               disabled={isSubmitting}
             >
               {isSubmitting ? (
-                <ActivityIndicator color={'#FFFFFF'} />
+                <ActivityIndicator color={colors.onAccent} />
               ) : (
-                <Text style={[styles.mainSubmitText, { color: '#FFFFFF' }]}>
+                <Text style={[styles.mainSubmitText, { color: colors.onAccent }]}>
                   {authMode === 'login' ? t('auth.loginBtn') : t('auth.registerBtn')}
                 </Text>
               )}
@@ -725,9 +725,9 @@ export default function LoginScreen() {
                   disabled={isSubmittingForgot}
                 >
                   {isSubmittingForgot ? (
-                    <ActivityIndicator color={'#FFFFFF'} />
+                    <ActivityIndicator color={colors.onAccent} />
                   ) : (
-                    <Text style={[styles.mainSubmitText, { color: '#FFFFFF' }]}>
+                    <Text style={[styles.mainSubmitText, { color: colors.onAccent }]}>
                       {t('auth.sendCode')}
                     </Text>
                   )}
@@ -769,9 +769,9 @@ export default function LoginScreen() {
                   disabled={isSubmittingForgot}
                 >
                   {isSubmittingForgot ? (
-                    <ActivityIndicator color={'#FFFFFF'} />
+                    <ActivityIndicator color={colors.onAccent} />
                   ) : (
-                    <Text style={[styles.mainSubmitText, { color: '#FFFFFF' }]}>
+                    <Text style={[styles.mainSubmitText, { color: colors.onAccent }]}>
                       {t('auth.saveNewPassword')}
                     </Text>
                   )}

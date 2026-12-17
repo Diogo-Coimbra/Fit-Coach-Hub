@@ -138,7 +138,7 @@ export default function PrivacyTermsModal({ visible, onClose }: PrivacyTermsModa
             style={[styles.confirmBtn, { backgroundColor: colors.accent }]}
             onPress={onClose}
           >
-            <Text style={[styles.confirmBtnText, { color: '#FFFFFF' }]}>{t('privacyTerms.agreeBtn')}</Text>
+            <Text style={[styles.confirmBtnText, { color: colors.onAccent }]}>{t('privacyTerms.agreeBtn')}</Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
